@@ -13,15 +13,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-pulse">
       <div className="flex items-center justify-between">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-10 w-24" />
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
+        <Skeleton className="h-28 rounded-lg" />
+        <Skeleton className="h-28 rounded-lg" />
+        <Skeleton className="h-28 rounded-lg" />
       </div>
       <Card>
         <CardHeader>
@@ -34,8 +34,8 @@ function DashboardSkeleton() {
             <Skeleton className="h-10 w-40" />
           </div>
           <div className="space-y-4">
-            <Skeleton className="h-36" />
-            <Skeleton className="h-36" />
+            <Skeleton className="h-36 rounded-lg" />
+            <Skeleton className="h-36 rounded-lg" />
           </div>
         </CardContent>
       </Card>
@@ -51,14 +51,16 @@ export default function DashboardPage() {
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
   
-  // This redirect needs to happen within the component body, not in an effect
-  // to avoid a flash of content before redirecting.
-  if (!isUserLoading && !user) {
+  if (isUserLoading) {
+    return <DashboardSkeleton />;
+  }
+  
+  if (!user) {
     redirect('/login');
   }
 
   const betsQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!firestore) return null;
     let q = collection(firestore, 'users', user.uid, 'bets');
 
     const conditions = [];
@@ -70,20 +72,15 @@ export default function DashboardPage() {
     }
 
     return conditions.length > 0 ? query(q, ...conditions) : query(q);
-  }, [user, firestore, sportFilter, outcomeFilter]);
+  }, [firestore, user.uid, sportFilter, outcomeFilter]);
 
 
   const { data: bets, isLoading: areBetsLoading } = useCollection<Bet>(betsQuery);
 
-  if (isUserLoading || !user) {
-    return <DashboardSkeleton />;
-  }
-
-  // We need to fetch all bets for the stats and filters, without the page filters applied
   const allBetsQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!firestore) return null;
     return collection(firestore, 'users', user.uid, 'bets');
-  }, [user, firestore]);
+  }, [firestore, user.uid]);
 
   const { data: allBets, isLoading: areAllBetsLoading } = useCollection<Bet>(allBetsQuery);
 
