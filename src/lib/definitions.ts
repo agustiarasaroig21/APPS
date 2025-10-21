@@ -1,3 +1,4 @@
+
 import type { Timestamp } from 'firebase/firestore';
 
 export type User = {
@@ -15,7 +16,7 @@ export type Bet = {
   sport: string;
   betType: string;
   event: string;
-  amount: number;
+  betAmount: number;
   odds: number;
   outcome: BetOutcome;
   createdAt: Timestamp;
