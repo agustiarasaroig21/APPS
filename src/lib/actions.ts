@@ -25,7 +25,8 @@ export async function login(prevState: any, formData: FormData) {
   try {
     const user = await db.users.find(u => u.email === email);
     // In a real app, you'd compare password hashes, e.g., with bcrypt.compare()
-    if (user /* && await bcrypt.compare(password, user.passwordHash) */) {
+    // For this mock app, we'll just check if the user exists and the password is not empty.
+    if (user && password) {
       await createSession(user.id);
     } else {
       return { message: 'Invalid credentials.' };
