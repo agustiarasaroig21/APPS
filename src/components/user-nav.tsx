@@ -1,3 +1,5 @@
+
+'use client';
 import {
   Avatar,
   AvatarFallback,
@@ -14,11 +16,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/lib/auth";
-import type { User } from "@/lib/definitions";
 import { LogOut } from "lucide-react";
+import { useUser } from "@/firebase";
+import { Skeleton } from "./ui/skeleton";
 
-export function UserNav({ user }: { user: User }) {
-  const userInitials = user.name
+export function UserNav() {
+  const { user, isUserLoading } = useUser();
+
+  if (isUserLoading) {
+    return <Skeleton className="h-9 w-9 rounded-full" />;
+  }
+  
+  if (!user) {
+    return null;
+  }
+
+  const userInitials = user.displayName
     ?.split(" ")
     .map((n) => n[0])
     .join("") ?? '';
@@ -28,7 +41,7 @@ export function UserNav({ user }: { user: User }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name || ''} />
+            <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.displayName || ''} />
             <AvatarFallback>{userInitials}</AvatarFallback>
           </Avatar>
         </Button>
@@ -36,7 +49,7 @@ export function UserNav({ user }: { user: User }) {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>

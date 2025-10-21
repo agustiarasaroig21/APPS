@@ -1,17 +1,17 @@
+
+'use client';
 import Link from 'next/link';
 import { AppLogo } from '@/components/app-logo';
 import { UserNav } from '@/components/user-nav';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { LayoutDashboard, Menu, Users } from 'lucide-react';
-import { getAuthenticatedUser } from '@/lib/user';
+import { LayoutDashboard, Menu } from 'lucide-react';
 
-export default async function AppLayout({
+export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getAuthenticatedUser();
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -57,7 +57,7 @@ export default async function AppLayout({
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1" />
-          {user && <UserNav user={user} />}
+          <UserNav />
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
           {children}
