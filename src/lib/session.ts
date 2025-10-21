@@ -18,8 +18,11 @@ export async function getSession(): Promise<Session> {
   }
 
   try {
+    // In a real app, this would be a single database query.
+    // For our mock data, we check both the initial list and any newly created users.
     const allUsers = await db.users.findAll();
     const user = allUsers.find(u => u.id === userId);
+    
     if (user) {
       return { user, isLoggedIn: true };
     }
