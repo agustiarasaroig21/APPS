@@ -23,7 +23,11 @@ export async function login(prevState: any, formData: FormData) {
   const { email, password } = validatedFields.data;
 
   try {
-    const user = await db.users.find(u => u.email === email);
+    // In a real app, this would be a single database query.
+    // For our mock data, we check both the initial list and any newly created users.
+    const allUsers = await db.users.findAll();
+    const user = allUsers.find(u => u.email === email);
+    
     // In a real app, you'd compare password hashes, e.g., with bcrypt.compare()
     // For this mock app, we'll just check if the user exists and the password is not empty.
     if (user && password) {
@@ -57,7 +61,9 @@ export async function register(prevState: any, formData: FormData) {
   
   const { name, email, password } = validatedFields.data;
 
-  const existingUser = await db.users.find(u => u.email === email);
+  const allUsers = await db.users.findAll();
+  const existingUser = allUsers.find(u => u.email === email);
+
   if (existingUser) {
     return { message: 'An account with this email already exists.' };
   }

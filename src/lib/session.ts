@@ -18,7 +18,8 @@ export async function getSession(): Promise<Session> {
   }
 
   try {
-    const user = await db.users.find(u => u.id === userId);
+    const allUsers = await db.users.findAll();
+    const user = allUsers.find(u => u.id === userId);
     if (user) {
       return { user, isLoggedIn: true };
     }
