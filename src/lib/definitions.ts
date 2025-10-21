@@ -22,3 +22,4 @@ export type Bet = {
   createdAt: Timestamp;
 };
 
+
