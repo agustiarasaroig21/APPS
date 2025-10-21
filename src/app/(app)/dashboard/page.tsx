@@ -10,10 +10,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useSearchParams } from 'next/navigation';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-10 w-24" />
@@ -43,7 +44,7 @@ function DashboardSkeleton() {
   );
 }
 
-function DashboardContent({ user }: { user: NonNullable<ReturnType<typeof useUser>['user']> }) {
+function DashboardContent({ user }: { user: FirebaseUser }) {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
 
@@ -74,8 +75,14 @@ function DashboardContent({ user }: { user: NonNullable<ReturnType<typeof useUse
 
   const { data: allBets, isLoading: areAllBetsLoading, error: allBetsError } = useCollection<Bet>(allBetsQuery);
   
-  if (betsError) throw betsError;
-  if (allBetsError) throw allBetsError;
+  if (betsError) {
+     // This will be caught by the global error boundary
+    throw betsError;
+  }
+  if (allBetsError) {
+    // This will be caught by the global error boundary
+    throw allBetsError;
+  }
   
   const uniqueSports = allBets ? [...new Set(allBets.map(b => b.sport))] : [];
 
@@ -86,7 +93,7 @@ function DashboardContent({ user }: { user: NonNullable<ReturnType<typeof useUse
         <AddBetDialog userId={user.uid} />
       </div>
 
-      {(areAllBetsLoading || !allBets) ? <Skeleton className="h-28 w-full"/> : <StatsCards bets={allBets || []} />}
+      {(areAllBetsLoading || !allBets) ? <StatsCardsSkeleton /> : <StatsCards bets={allBets || []} />}
 
       <Card>
         <CardHeader>
@@ -117,18 +124,35 @@ function DashboardContent({ user }: { user: NonNullable<ReturnType<typeof useUse
   );
 }
 
+function StatsCardsSkeleton() {
+  return (
+     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Skeleton className="h-28 rounded-lg" />
+        <Skeleton className="h-28 rounded-lg" />
+        <Skeleton className="h-28 rounded-lg" />
+      </div>
+  )
+}
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
 
+  // STATE 1: LOADING
+  // While the user's auth state is being determined, show a skeleton screen.
   if (isUserLoading) {
     return <DashboardSkeleton />;
   }
 
+  // STATE 2: UNAUTHENTICATED
+  // If the loading is finished and there is still no user, redirect to login.
   if (!user) {
     redirect('/login');
+    // It's important to return null or a loader here after redirecting
+    // to prevent any further rendering of the component.
     return null;
   }
 
+  // STATE 3: AUTHENTICATED
+  // If loading is finished and a user object exists, render the dashboard.
   return <DashboardContent user={user} />;
 }
