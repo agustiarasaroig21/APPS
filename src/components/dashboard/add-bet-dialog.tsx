@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react-dom';
 import { addBet } from '@/lib/bets';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 export function AddBetDialog({ userId }: { userId: string }) {
-  const [state, dispatch] = useFormState(addBet, undefined);
+  const [state, dispatch] = useActionState(addBet, undefined);
   const { pending } = useFormStatus();
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);

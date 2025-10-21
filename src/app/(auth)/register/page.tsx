@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { register } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { AppLogo } from '@/components/app-logo';
 import { useFormStatus } from 'react-dom';
 
 export default function RegisterPage() {
-  const [state, dispatch] = useFormState(register, undefined);
+  const [state, dispatch] = useActionState(register, undefined);
 
   return (
     <div className="w-full max-w-sm space-y-6">
