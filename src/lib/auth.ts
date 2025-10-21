@@ -103,8 +103,6 @@ export async function register(prevState: any, formData: FormData) {
 }
 
 export async function logout() {
-  const { auth } = getSdks(initializeServerSideFirebase());
-  await signOut(auth);
   cookies().delete('session');
   redirect('/login');
 }
