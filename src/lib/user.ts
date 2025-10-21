@@ -1,21 +1,11 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, doc, getDoc, Firestore } from 'firebase/firestore';
-import { firebaseConfig } from '@/firebase/config';
 import type { User } from '@/lib/definitions';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { initializeApp as initializeAdminApp, getApps as getAdminApps, App as AdminApp, cert } from 'firebase-admin/app';
-
-// Helper to initialize Firebase App and services for server-side use
-function initializeServerSideFirebase() {
-  if (!getApps().length) {
-    return initializeApp(firebaseConfig);
-  }
-  return getApp();
-}
+import { initializeServerSideFirebase } from './firebase-server';
 
 async function getUserFromFirestore(firestore: Firestore, uid: string): Promise<User | null> {
   const userDocRef = doc(firestore, 'users', uid);

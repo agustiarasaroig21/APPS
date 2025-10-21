@@ -7,11 +7,13 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { initializeFirebase, getSdks } from '@/firebase';
+import { getSdks } from '@/firebase';
+import { initializeServerSideFirebase } from '@/lib/firebase-server';
+
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -30,7 +32,7 @@ export async function login(prevState: any, formData: FormData) {
   }
 
   const { email, password } = validatedFields.data;
-  const { auth } = getSdks(initializeFirebase());
+  const { auth } = getSdks(initializeServerSideFirebase());
 
   try {
     const userCredential = await signInWithEmailAndPassword(
@@ -73,7 +75,7 @@ export async function register(prevState: any, formData: FormData) {
   }
 
   const { name, email, password } = validatedFields.data;
-  const { auth, firestore } = getSdks(initializeFirebase());
+  const { auth, firestore } = getSdks(initializeServerSideFirebase());
 
   try {
     const userCredential = await createUserWithEmailAndPassword(
@@ -101,7 +103,7 @@ export async function register(prevState: any, formData: FormData) {
 }
 
 export async function logout() {
-  const { auth } = getSdks(initializeFirebase());
+  const { auth } = getSdks(initializeServerSideFirebase());
   await signOut(auth);
   cookies().delete('session');
   redirect('/login');
