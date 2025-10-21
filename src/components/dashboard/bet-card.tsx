@@ -1,0 +1,78 @@
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import type { Bet } from '@/lib/definitions';
+import { cn } from '@/lib/utils';
+import { updateBetOutcome } from '@/lib/actions';
+import { Button } from '../ui/button';
+import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+
+function UpdateOutcomeForm({ betId, outcome }: { betId: string, outcome: 'won' | 'lost' }) {
+    return (
+        <form action={updateBetOutcome}>
+            <input type="hidden" name="betId" value={betId} />
+            <input type="hidden" name="outcome" value={outcome} />
+            <Button type="submit" size="sm" variant={outcome === 'won' ? 'ghost' : 'ghost'} className={`h-8 gap-1 ${outcome === 'won' ? 'text-green-600 hover:bg-green-100 hover:text-green-700' : 'text-red-600 hover:bg-red-100 hover:text-red-700'}`}>
+                {outcome === 'won' ? <ThumbsUp className="h-3.5 w-3.5" /> : <ThumbsDown className="h-3.5 w-3.5" />}
+                <span>{outcome === 'won' ? 'Mark as Won' : 'Mark as Lost'}</span>
+            </Button>
+        </form>
+    )
+}
+
+export function BetCard({ bet }: { bet: Bet }) {
+  const potentialReturn = bet.amount * bet.odds;
+  const profit = potentialReturn - bet.amount;
+
+  const outcomeBadgeVariant = {
+    won: 'bg-green-100 text-green-800 border-green-200',
+    lost: 'bg-red-100 text-red-800 border-red-200',
+    pending: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle>{bet.sport}</CardTitle>
+                <CardDescription>{bet.betType}</CardDescription>
+            </div>
+            <Badge className={cn("text-xs", outcomeBadgeVariant[bet.outcome])}>
+                {bet.outcome}
+            </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+        <div>
+          <p className="text-muted-foreground">Amount</p>
+          <p className="font-semibold">${bet.amount.toFixed(2)}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground">Odds</p>
+          <p className="font-semibold">@{bet.odds.toFixed(2)}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground">Potential Return</p>
+          <p className="font-semibold">${potentialReturn.toFixed(2)}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground">Date</p>
+          <p className="font-semibold">{format(parseISO(bet.createdAt), "MMM d, yyyy")}</p>
+        </div>
+      </CardContent>
+      {bet.outcome === 'pending' && (
+        <CardFooter className="flex justify-end gap-2">
+            <UpdateOutcomeForm betId={bet.id} outcome='won' />
+            <UpdateOutcomeForm betId={bet.id} outcome='lost' />
+        </CardFooter>
+      )}
+      {bet.outcome !== 'pending' && (
+        <CardFooter className="flex justify-end gap-2 text-sm">
+            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Profit: +${profit.toFixed(2)}</p>}
+            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Loss: -${bet.amount.toFixed(2)}</p>}
+        </CardFooter>
+      )}
+    </Card>
+  );
+}
