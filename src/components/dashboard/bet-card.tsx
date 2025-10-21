@@ -118,7 +118,7 @@ export function BetCard({ bet }: { bet: Bet }) {
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                        <AlertDialogTitle>¿Estás absolutamente seguro?</AlertDialogTitle>
+                        <AlertDialogTitle>¿Estás absolutely seguro?</AlertDialogTitle>
                         <AlertDialogDescription>
                             Esta acción no se puede deshacer. Esto eliminará permanentemente tu
                             apuesta de nuestros servidores.
@@ -137,13 +137,13 @@ export function BetCard({ bet }: { bet: Bet }) {
         <div>
           <p className="text-muted-foreground">Cantidad</p>
           <p className="font-semibold">
-            €{(betAmount || 0).toFixed(2)}
+            €{(parseFloat(String(bet?.betAmount)) || 0).toFixed(2)}
           </p>
         </div>
         <div>
           <p className="text-muted-foreground">Cuota</p>
           <p className="font-semibold">
-            @{(odds || 0).toFixed(2)}
+            @{(parseFloat(String(bet?.odds)) || 0).toFixed(2)}
           </p>
         </div>
         <div>
@@ -171,7 +171,7 @@ export function BetCard({ bet }: { bet: Bet }) {
       )}
       {bet.outcome !== 'pending' && (
         <CardFooter className="flex justify-end gap-2 text-sm">
-            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Ganancia: +€{(profit || 0).toFixed(2)}</p>}
+            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Ganancia: +€{((betAmount * odds) - betAmount).toFixed(2)}</p>}
             {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Pérdida: -€{(betAmount || 0).toFixed(2)}</p>}
         </CardFooter>
       )}

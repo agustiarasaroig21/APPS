@@ -68,6 +68,24 @@ export default function DashboardPage() {
     return [...new Set(sports)];
   }, [bets]);
 
+  const walletBalance = useMemo(() => {
+    const startingBalance = 7;
+    if (!bets) return startingBalance;
+
+    const profit = bets.reduce((acc, bet) => {
+      if (bet.outcome === 'won') {
+        return acc + (Number(bet.betAmount) * (Number(bet.odds) -1));
+      }
+      if (bet.outcome === 'lost') {
+        return acc - Number(bet.betAmount);
+      }
+      return acc;
+    }, 0);
+
+    return startingBalance + profit;
+  }, [bets]);
+
+
   if (isUserLoading) {
     return <DashboardSkeleton />;
   }
@@ -89,7 +107,7 @@ export default function DashboardPage() {
               <Wallet className="h-5 w-5 text-muted-foreground" />
               <div className='text-right'>
                 <p className="text-xs text-muted-foreground">Monedero</p>
-                <p className="font-semibold text-base leading-none">7,00 €</p>
+                <p className="font-semibold text-base leading-none">€{walletBalance.toFixed(2)}</p>
               </div>
           </div>
           <AddBetDialog userId={user.uid} />
