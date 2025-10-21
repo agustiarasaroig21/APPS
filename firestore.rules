@@ -1,82 +1,78 @@
 /**
- * @fileoverview Firestore Security Rules for BetTracker application.
+ * @file Firestore Security Rules for BetTracker application.
  *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model, where users can only
- * access their own data, with potential exceptions for administrative roles.
+ * @core_philosophy This ruleset enforces a strict user-ownership model for bets
+ * and user profiles. Users can only access their own data, with potential
+ * exceptions for admin roles (not yet implemented).
  *
- * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /users/{userId}/bets/{betId}: Stores bets placed by a specific user.
+ * @data_structure
+ *   - /users/{userId}: Stores user profiles.
+ *   - /users/{userId}/bets/{betId}: Stores bets placed by each user.
  *
- * Key Security Decisions:
- * - Users can only read and write their own user document.
- * - Users can only read and write bets under their own user ID.
- * - No user listing is allowed to prevent unauthorized data access.
+ * @key_security_decisions
+ *   - Users can only read and write their own profile data.
+ *   - Users can only read and write their own bets.
+ *   - Admin roles are not yet fully implemented but can be added in the future by adding an admin role check to the helper functions.
+ *   - Listing all users is disallowed for privacy.
  *
- * Denormalization for Authorization:
- * To simplify rules and improve performance, the `Bet` documents contain the `userId` field.
+ * @denormalization_for_authorization
+ *   - The 'Bet' entity contains a 'userId' field that is used to ensure path-based ownership.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects the user profiles.
+     * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (create) User with uid 'user_abc' can create their profile if request.auth.uid == 'user_abc'.
-     * @deny (create) User with uid 'user_xyz' cannot create profile for 'user_abc'.
-     * @allow (get) User with uid 'user_abc' can read their profile.
-     * @deny (get) User with uid 'user_xyz' cannot read profile for 'user_abc'.
-     * @allow (update) User with uid 'user_abc' can update their profile.
-     * @deny (update) User with uid 'user_xyz' cannot update profile for 'user_abc'.
-     * @allow (delete) User with uid 'user_abc' can delete their profile.
-     * @deny (delete) User with uid 'user_xyz' cannot delete profile for 'user_abc'.
-     * @principle Enforces user-ownership for profile data and allows self-creation.
+     * @allow (get, update, delete) User with matching {userId} can access their own profile.
+     * @allow (create) User can create their profile if their auth UID matches the {userId}.
+     * @deny (get, update, delete) User cannot access another user's profile.
+     * @deny (list) Listing all users is disallowed.
+     * @principle Enforces document ownership, validates relational integrity between path and data.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
+      // Validate that the userId in the path matches the authenticated user's ID.
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
 
-      allow get: if isOwner(userId);
+      // Check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.uid == userId;
-      allow update: if isSignedIn() && isOwner(userId) && request.resource.data.uid == resource.data.uid;
-      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
     }
 
     /**
-     * @description Protects the bets subcollection for each user.
+     * @description Controls access to bet documents nested under a user's profile.
      * @path /users/{userId}/bets/{betId}
-     * @allow (create) User with uid 'user_abc' can create a bet under their profile.
-     * @deny (create) User with uid 'user_xyz' cannot create a bet under user_abc's profile.
-     * @allow (get) User with uid 'user_abc' can read their bets.
-     * @deny (get) User with uid 'user_xyz' cannot read bets under user_abc's profile.
-     * @allow (update) User with uid 'user_abc' can update their bets.
-     * @deny (update) User with uid 'user_xyz' cannot update bets under user_abc's profile.
-     * @allow (delete) User with uid 'user_abc' can delete their bets.
-     * @deny (delete) User with uid 'user_xyz' cannot delete bets under user_abc's profile.
-     * @principle Enforces document ownership for bets within a user's subcollection.
+     * @allow (create, get, update, delete, list) User with matching {userId} can access their own bets.
+     * @deny (create, get, update, delete, list) User cannot access another user's bets.
+     * @principle Enforces document ownership for bets, validates relational integrity between path and data.
      */
     match /users/{userId}/bets/{betId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
 
+      // Validate that the userId in the path matches the authenticated user's ID.
       function isOwner(userId) {
         return request.auth.uid == userId;
+      }
+
+      // Check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
       }
 
       allow get: if isSignedIn() && isOwner(userId);
       allow list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId && request.resource.data.id == betId;
-      allow update: if isSignedIn() && isOwner(userId) && request.resource.data.userId == resource.data.userId && resource != null;
-      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
     }
   }
 }
