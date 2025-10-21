@@ -56,7 +56,7 @@ export function AddBetDialog({ userId }: { userId: string }) {
       sport,
       betType,
       event,
-      betAmount: betAmount,
+      betAmount,
       odds,
     };
 
