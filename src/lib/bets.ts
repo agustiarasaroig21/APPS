@@ -33,19 +33,24 @@ export async function addBet(prevState: any, formData: FormData) {
   const { firestore } = getSdks(initializeServerSideFirebase());
   const betsCollection = collection(firestore, 'users', userId, 'bets');
 
+  const betData = {
+    userId,
+    sport,
+    betType,
+    amount,
+    odds,
+    outcome: 'pending',
+    createdAt: serverTimestamp(),
+  };
+
   try {
-    await addDoc(betsCollection, {
-      userId,
-      sport,
-      betType,
-      amount,
-      odds,
-      outcome: 'pending',
-      createdAt: serverTimestamp(),
-    });
+    await addDoc(betsCollection, betData);
   } catch (e: any) {
-     console.error(e);
-    return { message: 'Failed to add bet.' };
+    // In a real app, we would use the contextual error handling here,
+    // but since this is a server action, we cannot easily emit client-side events.
+    // For now, we log the specific error.
+    console.error(`Failed to add bet. Firestore error: ${e.message}`);
+    return { message: `Failed to add bet: ${e.message}` };
   }
 
   revalidatePath('/dashboard');
@@ -70,11 +75,16 @@ export async function updateBetOutcome(prevState: any, formData: FormData) {
   const { betId, userId, outcome } = validatedFields.data;
   const { firestore } = getSdks(initializeServerSideFirebase());
   const betDoc = doc(firestore, 'users', userId, 'bets', betId);
+  const updateData = { outcome };
 
   try {
-    await updateDoc(betDoc, { outcome });
-  } catch (e) {
-    return { message: 'Failed to update bet.' };
+    await updateDoc(betDoc, updateData);
+  } catch (e: any) {
+    // In a real app, we would use the contextual error handling here,
+    // but since this is a server action, we cannot easily emit client-side events.
+    // For now, we log the specific error.
+    console.error(`Failed to update bet. Firestore error: ${e.message}`);
+    return { message: `Failed to update bet: ${e.message}` };
   }
 
   revalidatePath('/dashboard');
