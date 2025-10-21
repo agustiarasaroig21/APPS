@@ -18,7 +18,7 @@ import type { Bet, BetOutcome } from './definitions';
 const betSchema = z.object({
   sport: z.string().min(1, 'El deporte es obligatorio'),
   betType: z.string().min(1, 'El tipo de apuesta es obligatorio'),
-  event: z.string().min(1, 'El evento es obligatorio'),
+  event: z.union([z.string().min(1, 'El evento es obligatorio'), z.array(z.string()).min(1, 'Debe haber al menos un evento')]),
   betAmount: z.coerce.number().positive('La cantidad debe ser positiva'),
   odds: z.coerce.number().positive('La cuota debe ser positiva'),
 });

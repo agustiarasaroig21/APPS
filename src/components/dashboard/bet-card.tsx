@@ -96,13 +96,24 @@ export function BetCard({ bet }: { bet: Bet }) {
     }
   }
 
+  const renderEvent = () => {
+    if (Array.isArray(bet.event)) {
+      return (
+        <ul className="list-disc list-inside text-sm text-muted-foreground pl-1">
+          {bet.event.map((e, i) => <li key={i}>{e}</li>)}
+        </ul>
+      );
+    }
+    return <CardTitle>{bet.event}</CardTitle>;
+  }
+
 
   return (
     <Card>
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
-                <CardTitle>{bet.event}</CardTitle>
+                {renderEvent()}
                 <CardDescription>{bet.sport} - {bet.betType}</CardDescription>
             </div>
             <div className='flex items-center gap-2'>

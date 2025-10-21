@@ -15,7 +15,7 @@ export type Bet = {
   userId: string;
   sport: string;
   betType: string;
-  event: string;
+  event: string | string[];
   betAmount: number;
   odds: number;
   outcome: BetOutcome;

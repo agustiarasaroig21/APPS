@@ -74,8 +74,9 @@
           "description": "The sport the bet was placed on (e.g., 'Soccer', 'Tennis')."
         },
         "event": {
-          "type": "string",
-          "description": "The specific event or match for the bet."
+          "type": [ "string", "array" ],
+          "items": { "type": "string" },
+          "description": "The specific event or match for the bet. Can be a single string or an array of strings for combined bets."
         }
       },
       "required": [
