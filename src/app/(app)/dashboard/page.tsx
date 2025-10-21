@@ -12,6 +12,7 @@ import { StatsCards } from '@/components/dashboard/stats-cards';
 import { BetCard } from '@/components/dashboard/bet-card';
 import { BetFilters } from '@/components/dashboard/bet-filters';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Wallet } from 'lucide-react';
 
 function DashboardSkeleton() {
     return (
@@ -83,7 +84,16 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold">Panel de Control</h1>
           <p className="text-muted-foreground">¡Bienvenido de nuevo, {user.displayName}!</p>
         </div>
-        <AddBetDialog userId={user.uid} />
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 border rounded-lg px-3 py-2 bg-card">
+              <Wallet className="h-5 w-5 text-muted-foreground" />
+              <div className='text-right'>
+                <p className="text-xs text-muted-foreground">Monedero</p>
+                <p className="font-semibold text-base leading-none">7,00 €</p>
+              </div>
+          </div>
+          <AddBetDialog userId={user.uid} />
+        </div>
       </div>
 
       {betsLoading && !bets && (
