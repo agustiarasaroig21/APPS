@@ -72,7 +72,7 @@ export async function register(prevState: any, formData: FormData) {
   }
 
   revalidatePath('/login');
-  redirect('/login');
+  redirect('/login?registered=true');
 }
 
 
