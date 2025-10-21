@@ -10,6 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useSearchParams } from 'next/navigation';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
+
 
 function DashboardSkeleton() {
   return (
@@ -48,17 +51,14 @@ export default function DashboardPage() {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
 
-  // Wait for Firebase to determine auth state before doing anything else
   if (isUserLoading) {
     return <DashboardSkeleton />;
   }
 
-  // If loading is finished and there's no user, redirect to login
   if (!user) {
     return redirect('/login');
   }
 
-  // If we've reached this point, user is authenticated. We can now proceed.
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
 
@@ -89,6 +89,12 @@ export default function DashboardPage() {
   
   const uniqueSports = allBets ? [...new Set(allBets.map(b => b.sport))] : [];
 
+  if (betsError || allBetsError) {
+    // This is the important change. We stop and show the error instead of continuing.
+    // The global-error.tsx will catch the thrown error from the listener.
+    return null; 
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -117,10 +123,7 @@ export default function DashboardPage() {
             ) : (
               <div className="text-center py-10">
                 <p className="text-muted-foreground">No bets found.</p>
-                 { (betsError || allBetsError) 
-                    ? <p className="text-sm text-destructive">There was a problem loading your bets. Check security rules.</p>
-                    : <p className="text-sm text-muted-foreground">Try adjusting your filters or adding a new bet.</p>
-                 }
+                <p className="text-sm text-muted-foreground">Try adjusting your filters or adding a new bet.</p>
               </div>
             )}
           </div>
