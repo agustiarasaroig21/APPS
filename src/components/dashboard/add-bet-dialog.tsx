@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { addBet } from '@/lib/bets';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -51,7 +52,7 @@ export function AddBetDialog({ userId }: { userId: string }) {
         <DialogHeader>
           <DialogTitle>Log a New Bet</DialogTitle>
           <DialogDescription>
-            Enter the details of your bet. Click save when you&apos;re done.
+            Enter the details of your bet. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <form ref={formRef} action={dispatch} className="grid gap-4 py-4">
