@@ -1,7 +1,6 @@
 'use server';
 
 import {
-  getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
@@ -46,7 +45,6 @@ export async function login(prevState: any, formData: FormData) {
       maxAge: 60 * 60 * 24 * 7, // One week
       path: '/',
     });
-    redirect('/dashboard');
   } catch (error: any) {
     if (error.code === 'auth/invalid-credential') {
       return { message: 'Invalid credentials. Please check your email and password.' };
@@ -54,6 +52,8 @@ export async function login(prevState: any, formData: FormData) {
     // Return the actual Firebase error message to the user for better debugging
     return { message: `Login failed: ${error.message}` };
   }
+  
+  redirect('/dashboard');
 }
 
 const registerSchema = z.object({
