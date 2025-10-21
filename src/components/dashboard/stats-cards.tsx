@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Bet } from '@/lib/definitions';
 import { DollarSign, Percent, Scale } from 'lucide-react';
@@ -11,35 +12,35 @@ export function StatsCards({ bets }: { bets: Bet[] }) {
 
   const winRate = settledBetsCount > 0 ? (wonBets.length / settledBetsCount) * 100 : 0;
 
-  const totalWinnings = wonBets.reduce((acc, bet) => acc + bet.amount * (bet.odds - 1), 0);
-  const totalLosses = lostBets.reduce((acc, bet) => acc + bet.amount, 0);
+  const totalWinnings = wonBets.reduce((acc, bet) => acc + bet.betAmount * (bet.odds - 1), 0);
+  const totalLosses = lostBets.reduce((acc, bet) => acc + bet.betAmount, 0);
   const totalProfit = totalWinnings - totalLosses;
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Bets</CardTitle>
+          <CardTitle className="text-sm font-medium">Apuestas Totales</CardTitle>
           <Scale className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{totalBets}</div>
-          <p className="text-xs text-muted-foreground">{settledBetsCount} settled</p>
+          <p className="text-xs text-muted-foreground">{settledBetsCount} finalizadas</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Win Rate</CardTitle>
+          <CardTitle className="text-sm font-medium">Tasa de Victorias</CardTitle>
           <Percent className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{winRate.toFixed(1)}%</div>
-          <p className="text-xs text-muted-foreground">Based on {settledBetsCount} settled bets</p>
+          <p className="text-xs text-muted-foreground">Basado en {settledBetsCount} apuestas finalizadas</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Profit / Loss</CardTitle>
+          <CardTitle className="text-sm font-medium">Beneficio / Pérdida Total</CardTitle>
           <DollarSign className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
@@ -47,7 +48,7 @@ export function StatsCards({ bets }: { bets: Bet[] }) {
             {totalProfit >= 0 ? '+' : ''}${totalProfit.toFixed(2)}
           </div>
           <p className="text-xs text-muted-foreground">
-            +${totalWinnings.toFixed(2)} in winnings
+            +${totalWinnings.toFixed(2)} en ganancias
           </p>
         </CardContent>
       </Card>

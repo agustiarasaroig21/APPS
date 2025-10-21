@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
@@ -17,8 +18,14 @@ export function BetCard({ bet }: { bet: Bet }) {
   const { user } = useUser();
   const { toast } = useToast();
   
-  const potentialReturn = bet.amount * bet.odds;
-  const profit = potentialReturn - bet.amount;
+  const potentialReturn = bet.betAmount * bet.odds;
+  const profit = potentialReturn - bet.betAmount;
+
+  const outcomeTranslations: {[key: string]: string} = {
+    won: 'Ganada',
+    lost: 'Perdida',
+    pending: 'Pendiente',
+  }
 
   const outcomeBadgeVariant = {
     won: 'bg-green-100 text-green-800 border-green-200',
@@ -32,7 +39,7 @@ export function BetCard({ bet }: { bet: Bet }) {
     if (!firestore || !user) {
         toast({
             title: 'Error',
-            description: 'You must be logged in to update a bet.',
+            description: 'Debes iniciar sesión para actualizar una apuesta.',
             variant: 'destructive',
         });
         return;
@@ -40,13 +47,13 @@ export function BetCard({ bet }: { bet: Bet }) {
     try {
         await updateBet(firestore, user.uid, bet.id, outcome);
         toast({
-            title: 'Success',
-            description: `Bet marked as ${outcome}.`,
+            title: 'Éxito',
+            description: `Apuesta marcada como ${outcomeTranslations[outcome]}.`,
         });
     } catch (error: any) {
         toast({
             title: 'Error',
-            description: error.message || 'Failed to update bet.',
+            description: error.message || 'No se pudo actualizar la apuesta.',
             variant: 'destructive',
         });
     }
@@ -62,44 +69,44 @@ export function BetCard({ bet }: { bet: Bet }) {
                 <CardDescription>{bet.sport} - {bet.betType}</CardDescription>
             </div>
             <Badge className={cn("text-xs", outcomeBadgeVariant[bet.outcome])}>
-                {bet.outcome}
+                {outcomeTranslations[bet.outcome]}
             </Badge>
         </div>
       </CardHeader>
       <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
         <div>
-          <p className="text-muted-foreground">Amount</p>
-          <p className="font-semibold">${bet.amount.toFixed(2)}</p>
+          <p className="text-muted-foreground">Cantidad</p>
+          <p className="font-semibold">${bet.betAmount.toFixed(2)}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Odds</p>
+          <p className="text-muted-foreground">Cuota</p>
           <p className="font-semibold">@{bet.odds.toFixed(2)}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Potential Return</p>
+          <p className="text-muted-foreground">Retorno Potencial</p>
           <p className="font-semibold">${potentialReturn.toFixed(2)}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Date</p>
-          <p className="font-semibold">{format(createdAtDate, "MMM d, yyyy")}</p>
+          <p className="text-muted-foreground">Fecha</p>
+          <p className="font-semibold">{format(createdAtDate, "d MMM, yyyy")}</p>
         </div>
       </CardContent>
       {bet.outcome === 'pending' && (
         <CardFooter className="flex justify-end gap-2">
             <Button onClick={() => handleUpdateOutcome('won')} size="sm" variant='ghost' className="h-8 gap-1 text-green-600 hover:bg-green-100 hover:text-green-700">
                 <ThumbsUp className="h-3.5 w-3.5" />
-                <span>Mark as Won</span>
+                <span>Marcar como Ganada</span>
             </Button>
             <Button onClick={() => handleUpdateOutcome('lost')} size="sm" variant='ghost' className="h-8 gap-1 text-red-600 hover:bg-red-100 hover:text-red-700">
                 <ThumbsDown className="h-3.5 w-3.5" />
-                <span>Mark as Lost</span>
+                <span>Marcar como Perdida</span>
             </Button>
         </CardFooter>
       )}
       {bet.outcome !== 'pending' && (
         <CardFooter className="flex justify-end gap-2 text-sm">
-            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Profit: +${profit.toFixed(2)}</p>}
-            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Loss: -${bet.amount.toFixed(2)}</p>}
+            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Ganancia: +${profit.toFixed(2)}</p>}
+            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Pérdida: -${bet.betAmount.toFixed(2)}</p>}
         </CardFooter>
       )}
     </Card>

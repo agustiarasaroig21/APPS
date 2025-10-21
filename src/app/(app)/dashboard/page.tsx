@@ -80,8 +80,8 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, {user.displayName}!</p>
+          <h1 className="text-2xl font-bold">Panel de Control</h1>
+          <p className="text-muted-foreground">¡Bienvenido de nuevo, {user.displayName}!</p>
         </div>
         <AddBetDialog userId={user.uid} />
       </div>
@@ -122,8 +122,8 @@ export default function DashboardPage() {
 
       {bets && bets.length === 0 && !betsLoading && (
         <div className="text-center py-10 border-2 border-dashed rounded-lg">
-          <h3 className="text-lg font-semibold">No Bets Yet</h3>
-          <p className="text-muted-foreground">Click &quot;Add Bet&quot; to start tracking.</p>
+          <h3 className="text-lg font-semibold">Aún no hay apuestas</h3>
+          <p className="text-muted-foreground">Haz clic en "Añadir Apuesta" para empezar a registrar.</p>
         </div>
       )}
     </div>

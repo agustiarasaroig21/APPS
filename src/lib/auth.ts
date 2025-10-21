@@ -1,3 +1,4 @@
+
 'use server';
 
 import {
@@ -9,9 +10,9 @@ import { z } from 'zod';
 import { initializeServerSideFirebase, getSdks } from '@/lib/firebase-server';
 
 const registerSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
+  email: z.string().email('Dirección de email inválida'),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
 });
 
 export async function register(prevState: any, formData: FormData) {
@@ -21,7 +22,7 @@ export async function register(prevState: any, formData: FormData) {
 
   if (!validatedFields.success) {
     return {
-      message: 'Invalid form data.',
+      message: 'Datos del formulario inválidos.',
     };
   }
 
@@ -43,17 +44,15 @@ export async function register(prevState: any, formData: FormData) {
     });
   } catch (error: any) {
     if (error.code === 'auth/email-already-in-use') {
-      return { message: 'An account with this email already exists.' };
+      return { message: 'Ya existe una cuenta con este email.' };
     }
-    console.error('Registration Error:', error);
-    // Return the actual Firebase error message to the user
-    return { message: `Failed to create account: ${error.message}` };
+    console.error('Error de registro:', error);
+    return { message: `Error al crear la cuenta: ${error.message}` };
   }
 
   redirect('/login?registered=true');
 }
 
 export async function logout() {
-  // Client-side will handle actual sign-out. This action just redirects.
   redirect('/login');
 }

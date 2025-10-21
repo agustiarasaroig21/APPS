@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -30,7 +31,7 @@ export default function LoginPage() {
     setError(null);
 
     if (!auth) {
-        setError("Auth service is not available. Please try again later.");
+        setError("El servicio de autenticación no está disponible. Por favor, inténtalo más tarde.");
         setIsLoading(false);
         return;
     }
@@ -40,9 +41,9 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (e: any) {
       if (e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password') {
-        setError('Invalid credentials. Please check your email and password.');
+        setError('Credenciales inválidas. Por favor, revisa tu email y contraseña.');
       } else {
-        setError(`Login failed: ${e.message}`);
+        setError(`Error al iniciar sesión: ${e.message}`);
       }
       setIsLoading(false);
     }
@@ -55,20 +56,20 @@ export default function LoginPage() {
       </div>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Welcome Back</CardTitle>
-          <CardDescription>Enter your email below to login to your account</CardDescription>
+          <CardTitle className="text-2xl">Bienvenido de nuevo</CardTitle>
+          <CardDescription>Introduce tu email para acceder a tu cuenta</CardDescription>
         </CardHeader>
         <CardContent>
           {registrationSuccess && (
             <Alert className="mb-4 bg-green-100 border-green-200 text-green-800">
               <AlertDescription>
-                Registration successful! Please log in.
+                ¡Registro completado! Por favor, inicia sesión.
               </AlertDescription>
             </Alert>
           )}
           {error && (
              <Alert variant="destructive" className="mb-4">
-                <AlertTitle>Login Error</AlertTitle>
+                <AlertTitle>Error de inicio de sesión</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -79,14 +80,14 @@ export default function LoginPage() {
                 id="email" 
                 name="email" 
                 type="email" 
-                placeholder="m@example.com" 
+                placeholder="m@ejemplo.com" 
                 required 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input 
                 id="password" 
                 name="password" 
@@ -97,13 +98,13 @@ export default function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Signing In...' : 'Sign In'}
+              {isLoading ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
           </form>
           <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
+            ¿No tienes una cuenta?{' '}
             <Link href="/register" className="underline text-primary">
-              Sign up
+              Regístrate
             </Link>
           </div>
         </CardContent>

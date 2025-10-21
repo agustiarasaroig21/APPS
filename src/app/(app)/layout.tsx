@@ -26,7 +26,7 @@ export default function AppLayout({
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
               <NavLink href="/dashboard">
                 <LayoutDashboard className="h-4 w-4" />
-                Dashboard
+                Panel de Control
               </NavLink>
             </nav>
           </div>
@@ -38,7 +38,7 @@ export default function AppLayout({
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
+                <span className="sr-only">Alternar menú de navegación</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
@@ -51,7 +51,7 @@ export default function AppLayout({
                 </Link>
                 <NavLink href="/dashboard">
                   <LayoutDashboard className="h-5 w-5" />
-                  Dashboard
+                  Panel de Control
                 </NavLink>
               </nav>
             </SheetContent>

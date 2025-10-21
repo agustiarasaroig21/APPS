@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -14,11 +15,11 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import type { Bet, BetOutcome } from './definitions';
 
 const betSchema = z.object({
-  sport: z.string().min(1, 'Sport is required'),
-  betType: z.string().min(1, 'Bet type is required'),
-  event: z.string().min(1, 'Event is required'),
-  amount: z.coerce.number().positive('Amount must be positive'),
-  odds: z.coerce.number().positive('Odds must be positive'),
+  sport: z.string().min(1, 'El deporte es obligatorio'),
+  betType: z.string().min(1, 'El tipo de apuesta es obligatorio'),
+  event: z.string().min(1, 'El evento es obligatorio'),
+  betAmount: z.coerce.number().positive('La cantidad debe ser positiva'),
+  odds: z.coerce.number().positive('La cuota debe ser positiva'),
 });
 
 export async function addBet(
@@ -30,7 +31,7 @@ export async function addBet(
 
   if (!validatedFields.success) {
     const errorMessages = validatedFields.error.errors.map(e => e.message).join(', ');
-    throw new Error(`Invalid form data: ${errorMessages}`);
+    throw new Error(`Datos de formulario inválidos: ${errorMessages}`);
   }
 
   const betsCollection = collection(firestore, 'users', userId, 'bets');
@@ -44,10 +45,7 @@ export async function addBet(
 
   try {
     const docRef = await addDoc(betsCollection, newBetData);
-    // Update the document with its own ID. This is a non-blocking update.
     updateDoc(docRef, { id: docRef.id }).catch(serverError => {
-       // Even if this secondary update fails, the primary document was created.
-       // We can still log this as a permission error for debugging.
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({
@@ -58,14 +56,12 @@ export async function addBet(
       );
     });
   } catch (e: any) {
-    // This is the primary error handler for the addDoc call.
     const permissionError = new FirestorePermissionError({
       path: betsCollection.path,
       operation: 'create',
       requestResourceData: newBetData,
     });
     errorEmitter.emit('permission-error', permissionError);
-    // Re-throw the original error to be caught by the UI
     throw e;
   }
 }
@@ -77,7 +73,7 @@ export async function updateBet(
     outcome: BetOutcome
 ) {
     if (!userId || !betId) {
-        throw new Error("User ID and Bet ID are required.");
+        throw new Error("Se requieren el ID de usuario y el ID de la apuesta.");
     }
 
     const betDocRef = doc(firestore, 'users', userId, 'bets', betId);
@@ -92,7 +88,6 @@ export async function updateBet(
             requestResourceData: updateData,
         });
         errorEmitter.emit('permission-error', permissionError);
-        // Re-throw the original error to be caught by the UI
         throw e;
     }
 }

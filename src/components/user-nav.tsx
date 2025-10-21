@@ -28,6 +28,7 @@ export function UserNav() {
   const router = useRouter();
 
   const handleLogout = async () => {
+    if (!auth) return;
     await signOut(auth);
     router.push('/login');
   };
@@ -68,7 +69,7 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
             <LogOut className="mr-2 h-4 w-4" />
-            <span>Log out</span>
+            <span>Cerrar sesión</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -20,30 +21,30 @@ export default function RegisterPage() {
       </div>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Create an account</CardTitle>
-          <CardDescription>Enter your information to create an account</CardDescription>
+          <CardTitle className="text-2xl">Crear una cuenta</CardTitle>
+          <CardDescription>Introduce tus datos para crear una cuenta</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={dispatch} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">Nombre</Label>
               <Input id="name" name="name" placeholder="John Doe" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" placeholder="m@example.com" required />
+              <Input id="email" name="email" type="email" placeholder="m@ejemplo.com" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input id="password" name="password" type="password" required />
             </div>
             {state?.message && <p className="text-sm text-destructive">{state.message}</p>}
             <RegisterButton />
           </form>
           <div className="mt-4 text-center text-sm">
-            Already have an account?{' '}
+            ¿Ya tienes una cuenta?{' '}
             <Link href="/login" className="underline text-primary">
-              Sign in
+              Inicia sesión
             </Link>
           </div>
         </CardContent>
@@ -56,7 +57,7 @@ function RegisterButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? 'Creating Account...' : 'Create Account'}
+      {pending ? 'Creando cuenta...' : 'Crear cuenta'}
     </Button>
   );
 }
