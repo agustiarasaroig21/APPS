@@ -5,13 +5,23 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Badge } from '@/components/ui/badge';
 import type { Bet } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
-import { updateBet } from '@/lib/bets';
+import { updateBet, deleteBet } from '@/lib/bets';
 import { Button } from '../ui/button';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useFirestore, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+  } from "@/components/ui/alert-dialog"
 
 export function BetCard({ bet }: { bet: Bet }) {
   const firestore = useFirestore();
@@ -62,6 +72,30 @@ export function BetCard({ bet }: { bet: Bet }) {
     }
   }
 
+  const handleDeleteBet = async () => {
+    if (!firestore || !user) {
+        toast({
+            title: 'Error',
+            description: 'Debes iniciar sesión para eliminar una apuesta.',
+            variant: 'destructive',
+        });
+        return;
+    }
+    try {
+        await deleteBet(firestore, user.uid, bet.id);
+        toast({
+            title: 'Éxito',
+            description: 'Apuesta eliminada correctamente.',
+        });
+    } catch (error: any) {
+        toast({
+            title: 'Error',
+            description: error.message || 'No se pudo eliminar la apuesta.',
+            variant: 'destructive',
+        });
+    }
+  }
+
 
   return (
     <Card>
@@ -71,22 +105,45 @@ export function BetCard({ bet }: { bet: Bet }) {
                 <CardTitle>{bet.event}</CardTitle>
                 <CardDescription>{bet.sport} - {bet.betType}</CardDescription>
             </div>
-            <Badge className={cn("text-xs", outcomeBadgeVariant[bet.outcome])}>
-                {outcomeTranslations[bet.outcome]}
-            </Badge>
+            <div className='flex items-center gap-2'>
+                <Badge className={cn("text-xs", outcomeBadgeVariant[bet.outcome])}>
+                    {outcomeTranslations[bet.outcome]}
+                </Badge>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Eliminar apuesta</span>
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>¿Estás absolutamente seguro?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Esta acción no se puede deshacer. Esto eliminará permanentemente tu
+                            apuesta de nuestros servidores.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteBet} className='bg-destructive hover:bg-destructive/90'>Eliminar</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div>
         </div>
       </CardHeader>
       <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
         <div>
           <p className="text-muted-foreground">Cantidad</p>
           <p className="font-semibold">
-            €{(parseFloat(String(bet?.betAmount)) || 0).toFixed(2)}
+            €{(betAmount || 0).toFixed(2)}
           </p>
         </div>
         <div>
           <p className="text-muted-foreground">Cuota</p>
           <p className="font-semibold">
-            @{(parseFloat(String(bet?.odds)) || 0).toFixed(2)}
+            @{(odds || 0).toFixed(2)}
           </p>
         </div>
         <div>

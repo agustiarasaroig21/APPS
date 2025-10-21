@@ -8,6 +8,7 @@ import {
   doc,
   serverTimestamp,
   updateDoc,
+  deleteDoc,
   Firestore,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -87,6 +88,29 @@ export async function updateBet(
             path: betDocRef.path,
             operation: 'update',
             requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw e;
+    }
+}
+
+export async function deleteBet(
+    firestore: Firestore,
+    userId: string,
+    betId: string
+) {
+    if (!userId || !betId) {
+        throw new Error("Se requieren el ID de usuario y el ID de la apuesta.");
+    }
+
+    const betDocRef = doc(firestore, 'users', userId, 'bets', betId);
+
+    try {
+        await deleteDoc(betDocRef);
+    } catch (e: any) {
+        const permissionError = new FirestorePermissionError({
+            path: betDocRef.path,
+            operation: 'delete',
         });
         errorEmitter.emit('permission-error', permissionError);
         throw e;
