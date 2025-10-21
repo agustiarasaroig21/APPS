@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Badge } from '@/components/ui/badge';
 import type { Bet } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
-import { updateBetOutcome } from '@/lib/bets';
+import { updateBetOutcome } from '@/lib/actions';
 import { Button } from '../ui/button';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { format } from 'date-fns';
