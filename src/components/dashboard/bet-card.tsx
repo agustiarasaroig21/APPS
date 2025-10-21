@@ -18,8 +18,8 @@ export function BetCard({ bet }: { bet: Bet }) {
   const { user } = useUser();
   const { toast } = useToast();
   
-  const betAmount = bet.betAmount;
-  const odds = bet.odds;
+  const betAmount = parseFloat(String(bet?.betAmount)) || 0;
+  const odds = parseFloat(String(bet?.odds)) || 0;
 
   const potentialReturn = betAmount * odds;
   const profit = potentialReturn - betAmount;
@@ -80,13 +80,13 @@ export function BetCard({ bet }: { bet: Bet }) {
         <div>
           <p className="text-muted-foreground">Cantidad</p>
           <p className="font-semibold">
-            €{betAmount.toFixed(2)}
+            €{(parseFloat(String(bet?.betAmount)) || 0).toFixed(2)}
           </p>
         </div>
         <div>
           <p className="text-muted-foreground">Cuota</p>
           <p className="font-semibold">
-            @{odds.toFixed(2)}
+            @{(parseFloat(String(bet?.odds)) || 0).toFixed(2)}
           </p>
         </div>
         <div>
