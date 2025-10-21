@@ -46,13 +46,13 @@ export async function login(prevState: any, formData: FormData) {
       maxAge: 60 * 60 * 24 * 7, // One week
       path: '/',
     });
-    // This was missing
     redirect('/dashboard');
   } catch (error: any) {
     if (error.code === 'auth/invalid-credential') {
-      return { message: 'Invalid credentials.' };
+      return { message: 'Invalid credentials. Please check your email and password.' };
     }
-    return { message: 'An error occurred during login.' };
+    // Return the actual Firebase error message to the user for better debugging
+    return { message: `Login failed: ${error.message}` };
   }
 }
 
