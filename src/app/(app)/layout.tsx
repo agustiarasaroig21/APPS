@@ -9,11 +9,26 @@ import { LayoutDashboard, Menu } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { redirect } from 'next/navigation';
 
-function AppLayoutContent({
+export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { user, isUserLoading } = useUser();
+
+  if (isUserLoading) {
+    return (
+       <div className="flex items-center justify-center min-h-screen">
+          <div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    redirect('/login');
+    return null;
+  }
+  
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
@@ -68,31 +83,6 @@ function AppLayoutContent({
   );
 }
 
-
-export default function AppLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { user, isUserLoading } = useUser();
-
-  if (isUserLoading) {
-    return (
-       <div className="flex items-center justify-center min-h-screen">
-          <div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    redirect('/login');
-    return null;
-  }
-
-  return <AppLayoutContent>{children}</AppLayoutContent>;
-}
-
-
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
@@ -103,4 +93,3 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
     </Link>
   );
 }
-
