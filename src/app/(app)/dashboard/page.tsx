@@ -50,17 +50,9 @@ export default function DashboardPage() {
 
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
-  
-  if (isUserLoading) {
-    return <DashboardSkeleton />;
-  }
-  
-  if (!user) {
-    return redirect('/login');
-  }
 
   const betsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user?.uid) return null;
     let q = collection(firestore, 'users', user.uid, 'bets');
 
     const conditions = [];
@@ -72,17 +64,25 @@ export default function DashboardPage() {
     }
 
     return conditions.length > 0 ? query(q, ...conditions) : query(q);
-  }, [firestore, user.uid, sportFilter, outcomeFilter]);
+  }, [firestore, user?.uid, sportFilter, outcomeFilter]);
 
 
-  const { data: bets, isLoading: areBetsLoading } = useCollection<Bet>(betsQuery);
+  const { data: bets, isLoading: areBetsLoading, error: betsError } = useCollection<Bet>(betsQuery);
 
   const allBetsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'bets');
-  }, [firestore, user.uid]);
+  }, [firestore, user?.uid]);
 
-  const { data: allBets, isLoading: areAllBetsLoading } = useCollection<Bet>(allBetsQuery);
+  const { data: allBets, isLoading: areAllBetsLoading, error: allBetsError } = useCollection<Bet>(allBetsQuery);
+
+  if (isUserLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (!user) {
+    return redirect('/login');
+  }
 
   const uniqueSports = allBets ? [...new Set(allBets.map(b => b.sport))] : [];
 
@@ -93,7 +93,7 @@ export default function DashboardPage() {
         <AddBetDialog userId={user.uid} />
       </div>
 
-      {areAllBetsLoading ? <Skeleton className="h-28 w-full"/> : <StatsCards bets={allBets || []} />}
+      {(areAllBetsLoading || !allBets) && !allBetsError ? <Skeleton className="h-28 w-full"/> : <StatsCards bets={allBets || []} />}
 
       <Card>
         <CardHeader>
@@ -114,7 +114,7 @@ export default function DashboardPage() {
             ) : (
               <div className="text-center py-10">
                 <p className="text-muted-foreground">No bets found.</p>
-                <p className="text-sm text-muted-foreground">Try adjusting your filters or adding a new bet.</p>
+                <p className="text-sm text-muted-foreground">{ (betsError || allBetsError) ? "There was a problem loading your bets." : "Try adjusting your filters or adding a new bet." }</p>
               </div>
             )}
           </div>

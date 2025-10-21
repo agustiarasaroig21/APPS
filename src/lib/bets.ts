@@ -11,6 +11,8 @@ import {
 } from 'firebase/firestore';
 import { getSdks } from '@/lib/firebase-server';
 import { initializeServerSideFirebase } from './firebase-server';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
 
 const betSchema = z.object({
   sport: z.string().min(1, 'Sport is required'),
@@ -44,11 +46,17 @@ export async function addBet(prevState: any, formData: FormData) {
   };
 
   try {
-    await addDoc(betsCollection, betData);
+    const docRef = await addDoc(betsCollection, betData);
+    const permissionError = new FirestorePermissionError({
+      path: docRef.path,
+      operation: 'create',
+      requestResourceData: betData,
+    });
+    // This is a server action, so emitting to client-side listener won't work.
+    // We can log the detailed error here for server-side debugging.
+    // In a real app you might log this to a proper logging service.
+    // For now, we will just return a generic message.
   } catch (e: any) {
-    // In a real app, we would use the contextual error handling here,
-    // but since this is a server action, we cannot easily emit client-side events.
-    // For now, we log the specific error.
     console.error(`Failed to add bet. Firestore error: ${e.message}`);
     return { message: `Failed to add bet: ${e.message}` };
   }
@@ -80,10 +88,14 @@ export async function updateBetOutcome(prevState: any, formData: FormData) {
   try {
     await updateDoc(betDoc, updateData);
   } catch (e: any) {
-    // In a real app, we would use the contextual error handling here,
-    // but since this is a server action, we cannot easily emit client-side events.
-    // For now, we log the specific error.
-    console.error(`Failed to update bet. Firestore error: ${e.message}`);
+    // We can't emit to the client from a server action.
+    // We log the error on the server for debugging.
+    const permissionError = new FirestorePermissionError({
+      path: betDoc.path,
+      operation: 'update',
+      requestResourceData: updateData,
+    });
+    console.error(`Failed to update bet. Detailed error: ${permissionError.message}`);
     return { message: `Failed to update bet: ${e.message}` };
   }
 
