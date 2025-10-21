@@ -51,14 +51,17 @@ export default function DashboardPage() {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
 
+  // 1. Wait until user loading is complete
   if (isUserLoading) {
     return <DashboardSkeleton />;
   }
 
+  // 2. If loading is done and there's no user, redirect
   if (!user) {
     return redirect('/login');
   }
 
+  // From here, we know we have a user.
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
 
@@ -87,13 +90,16 @@ export default function DashboardPage() {
 
   const { data: allBets, isLoading: areAllBetsLoading, error: allBetsError } = useCollection<Bet>(allBetsQuery);
   
-  const uniqueSports = allBets ? [...new Set(allBets.map(b => b.sport))] : [];
-
-  if (betsError || allBetsError) {
-    // This is the important change. We stop and show the error instead of continuing.
-    // The global-error.tsx will catch the thrown error from the listener.
-    return null; 
+  // 3. If there is a data loading error, stop and throw it.
+  // global-error.tsx will catch this and display it properly.
+  if (betsError) {
+    throw betsError;
   }
+  if (allBetsError) {
+    throw allBetsError;
+  }
+  
+  const uniqueSports = allBets ? [...new Set(allBets.map(b => b.sport))] : [];
 
   return (
     <div className="space-y-6">
@@ -102,7 +108,7 @@ export default function DashboardPage() {
         <AddBetDialog userId={user.uid} />
       </div>
 
-      {(areAllBetsLoading || !allBets) && !allBetsError ? <Skeleton className="h-28 w-full"/> : <StatsCards bets={allBets || []} />}
+      {(areAllBetsLoading || !allBets) ? <Skeleton className="h-28 w-full"/> : <StatsCards bets={allBets || []} />}
 
       <Card>
         <CardHeader>

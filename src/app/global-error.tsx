@@ -18,7 +18,7 @@ export default function GlobalError({
               Application Error
             </h1>
             <p className="text-muted-foreground">
-              An unexpected error occurred.
+              An unexpected error occurred. This is a global error boundary.
             </p>
           </div>
           {error?.message && (
