@@ -45,6 +45,7 @@ export async function addBet(
 
   try {
     const docRef = await addDoc(betsCollection, newBetData);
+    // Non-blocking update for the ID
     updateDoc(docRef, { id: docRef.id }).catch(serverError => {
       errorEmitter.emit(
         'permission-error',
@@ -62,7 +63,7 @@ export async function addBet(
       requestResourceData: newBetData,
     });
     errorEmitter.emit('permission-error', permissionError);
-    throw e;
+    throw e; // Re-throw the original error to be caught by the UI
   }
 }
 
