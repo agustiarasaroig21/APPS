@@ -38,9 +38,8 @@ export async function login(prevState: any, formData: FormData) {
       email,
       password
     );
-    // For this simplified example, we'll store the UID in the cookie.
-    // In a production app, you MUST use the ID token and verify it.
-    cookies().set('session', userCredential.user.uid, {
+    const idToken = await userCredential.user.getIdToken();
+    cookies().set('session', idToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 24 * 7, // One week
