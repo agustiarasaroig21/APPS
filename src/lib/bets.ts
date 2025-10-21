@@ -49,13 +49,13 @@ export async function addBet(prevState: any, formData: FormData) {
   };
 
   try {
-    // This is a server action, client-side error handling won't apply here
-    // We try to write and catch any server-side errors
-    await addDoc(betsCollection, betData);
+    const docRef = await addDoc(betsCollection, betData);
+    await updateDoc(docRef, { id: docRef.id });
+
   } catch (e: any) {
     console.error(`[Server Action] Failed to add bet. Firestore error: ${e.message}`);
-    // Provide a more generic error for the client for security.
-    return { message: `Failed to add bet. Please check server logs for details.` };
+    // Return the actual error message for better debugging on the client.
+    return { message: `Failed to add bet: ${e.message}` };
   }
 
   revalidatePath('/dashboard');
@@ -87,7 +87,7 @@ export async function updateBetOutcome(prevState: any, formData: FormData) {
     await updateDoc(betDoc, updateData);
   } catch (e: any) {
      console.error(`[Server Action] Failed to update bet. Firestore error: ${e.message}`);
-    return { message: `Failed to update bet. Please check server logs for details.` };
+    return { message: `Failed to update bet: ${e.message}` };
   }
 
   revalidatePath('/dashboard');
