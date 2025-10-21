@@ -18,8 +18,11 @@ export function BetCard({ bet }: { bet: Bet }) {
   const { user } = useUser();
   const { toast } = useToast();
   
-  const potentialReturn = bet.betAmount * bet.odds;
-  const profit = potentialReturn - bet.betAmount;
+  const betAmount = Number(bet?.betAmount || 0);
+  const odds = Number(bet?.odds || 0);
+
+  const potentialReturn = betAmount * odds;
+  const profit = potentialReturn - betAmount;
 
   const outcomeTranslations: {[key: string]: string} = {
     won: 'Ganada',
@@ -76,15 +79,21 @@ export function BetCard({ bet }: { bet: Bet }) {
       <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
         <div>
           <p className="text-muted-foreground">Cantidad</p>
-          <p className="font-semibold">€{bet.betAmount.toFixed(2)}</p>
+          <p className="font-semibold">
+            €{bet?.betAmount ? Number(bet.betAmount).toFixed(2) : '0.00'}
+          </p>
         </div>
         <div>
           <p className="text-muted-foreground">Cuota</p>
-          <p className="font-semibold">@{bet.odds.toFixed(2)}</p>
+          <p className="font-semibold">
+            @{odds.toFixed(2)}
+          </p>
         </div>
         <div>
           <p className="text-muted-foreground">Retorno Potencial</p>
-          <p className="font-semibold">€{potentialReturn.toFixed(2)}</p>
+          <p className="font-semibold">
+            €{potentialReturn.toFixed(2)}
+          </p>
         </div>
         <div>
           <p className="text-muted-foreground">Fecha</p>
@@ -106,7 +115,7 @@ export function BetCard({ bet }: { bet: Bet }) {
       {bet.outcome !== 'pending' && (
         <CardFooter className="flex justify-end gap-2 text-sm">
             {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Ganancia: +€{profit.toFixed(2)}</p>}
-            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Pérdida: -€{bet.betAmount.toFixed(2)}</p>}
+            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Pérdida: -€{betAmount.toFixed(2)}</p>}
         </CardFooter>
       )}
     </Card>
