@@ -97,80 +97,80 @@ export function AddBetDialog({ userId }: { userId: string }) {
           </span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Registrar Nueva Apuesta</DialogTitle>
           <DialogDescription>
             Introduce los detalles de tu apuesta. Haz clic en guardar cuando termines.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="sport" className="text-right">Deporte</Label>
-            <Select name="sport" required value={sport} onValueChange={setSport}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Selecciona un deporte" />
-              </SelectTrigger>
-              <SelectContent>
-                {sports.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="betType" className="text-right">Tipo de Apuesta</Label>
-             <Select name="betType" required value={betType} onValueChange={setBetType}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Selecciona un tipo" />
-              </SelectTrigger>
-              <SelectContent>
-                {betTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="event" className="text-right">Evento</Label>
-            <Input id="event" name="event" placeholder="Ej: Real Madrid vs Barcelona" className="col-span-3" required value={event} onChange={(e) => setEvent(e.target.value)} />
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="sport">Deporte</Label>
+              <Select name="sport" required value={sport} onValueChange={setSport}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecciona un deporte" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sports.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="betType">Tipo de Apuesta</Label>
+              <Select name="betType" required value={betType} onValueChange={setBetType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecciona un tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  {betTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="betAmount" className="text-right">Cantidad (€)</Label>
-            <Input 
-              id="betAmount" 
-              name="betAmount" 
-              type="number" 
-              step="0.01" 
-              placeholder="Ej: 25.00" 
-              className="col-span-3" 
-              required
-              value={betAmount || ''}
-              onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
-            />
+          <div className="space-y-2">
+            <Label htmlFor="event">Evento</Label>
+            <Input id="event" name="event" placeholder="Ej: Real Madrid vs Barcelona" required value={event} onChange={(e) => setEvent(e.target.value)} />
           </div>
 
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="odds" className="text-right">Cuota</Label>
-            <Input 
-              id="odds" 
-              name="odds" 
-              type="number" 
-              step="0.01" 
-              placeholder="Ej: 2.50" 
-              className="col-span-3" 
-              required
-              value={odds || ''}
-              onChange={(e) => setOdds(parseFloat(e.target.value) || 0)}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="betAmount">Cantidad (€)</Label>
+              <Input 
+                id="betAmount" 
+                name="betAmount" 
+                type="number" 
+                step="0.01" 
+                placeholder="Ej: 25.00" 
+                required
+                value={betAmount || ''}
+                onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="odds">Cuota</Label>
+              <Input 
+                id="odds" 
+                name="odds" 
+                type="number" 
+                step="0.01" 
+                placeholder="Ej: 2.50" 
+                required
+                value={odds || ''}
+                onChange={(e) => setOdds(parseFloat(e.target.value) || 0)}
+              />
+            </div>
           </div>
 
           {potentialWinnings > 0 && (
-            <div className="mt-2 text-center text-sm bg-muted text-muted-foreground p-2 rounded-md">
-                Ganancias Potenciales: <span className="font-bold text-foreground">€{potentialWinnings.toFixed(2)}</span>
+            <div className="mt-2 text-center text-sm bg-muted text-muted-foreground p-3 rounded-lg">
+                Ganancias Potenciales: <span className="font-bold text-lg text-foreground">€{potentialWinnings.toFixed(2)}</span>
             </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="pt-4">
             <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancelar</Button>
             </DialogClose>
@@ -183,3 +183,4 @@ export function AddBetDialog({ userId }: { userId: string }) {
     </Dialog>
   );
 }
+
