@@ -5,7 +5,7 @@ import { AppLogo } from '@/components/app-logo';
 import { UserNav } from '@/components/user-nav';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { GanttChartSquare, LayoutDashboard, Menu, Users } from 'lucide-react';
+import { LayoutDashboard, Menu, Users } from 'lucide-react';
 import type { User } from '@/lib/definitions';
 
 export default async function AppLayout({

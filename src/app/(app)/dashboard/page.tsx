@@ -50,6 +50,12 @@ export default function DashboardPage() {
 
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
+  
+  // This redirect needs to happen within the component body, not in an effect
+  // to avoid a flash of content before redirecting.
+  if (!isUserLoading && !user) {
+    redirect('/login');
+  }
 
   const betsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
@@ -69,12 +75,8 @@ export default function DashboardPage() {
 
   const { data: bets, isLoading: areBetsLoading } = useCollection<Bet>(betsQuery);
 
-  if (isUserLoading || (user && areBetsLoading)) {
+  if (isUserLoading || !user) {
     return <DashboardSkeleton />;
-  }
-  
-  if (!user) {
-    redirect('/login');
   }
 
   // We need to fetch all bets for the stats and filters, without the page filters applied
@@ -94,7 +96,7 @@ export default function DashboardPage() {
         <AddBetDialog userId={user.uid} />
       </div>
 
-      {areAllBetsLoading ? <Skeleton className="h-72 w-full"/> : <StatsCards bets={allBets || []} />}
+      {areAllBetsLoading ? <Skeleton className="h-28 w-full"/> : <StatsCards bets={allBets || []} />}
 
       <Card>
         <CardHeader>
@@ -105,7 +107,12 @@ export default function DashboardPage() {
           <BetFilters sports={uniqueSports} />
           
           <div className="space-y-4">
-            {bets && bets.length > 0 ? (
+            {areBetsLoading ? (
+               <div className="space-y-4">
+                <Skeleton className="h-36" />
+                <Skeleton className="h-36" />
+              </div>
+            ) : bets && bets.length > 0 ? (
               bets.map((bet) => <BetCard key={bet.id} bet={bet} />)
             ) : (
               <div className="text-center py-10">
