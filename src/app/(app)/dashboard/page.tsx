@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-pulse">
       <div className="flex items-center justify-between">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-10 w-24" />
@@ -43,23 +43,10 @@ function DashboardSkeleton() {
   );
 }
 
-export default function DashboardPage() {
-  const { user, isUserLoading } = useUser();
+function DashboardContent({ user }: { user: NonNullable<ReturnType<typeof useUser>['user']> }) {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
 
-  // 1. Wait until user loading is complete. Show skeleton UI.
-  if (isUserLoading) {
-    return <DashboardSkeleton />;
-  }
-
-  // 2. If loading is done and there's no user, redirect to login.
-  // This is the only place a redirect should happen.
-  if (!user) {
-    return redirect('/login');
-  }
-
-  // From this point on, we have a guaranteed logged-in user.
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
 
@@ -78,7 +65,6 @@ export default function DashboardPage() {
     return conditions.length > 0 ? query(baseCollection, ...conditions) : query(baseCollection);
   }, [firestore, user.uid, sportFilter, outcomeFilter]);
 
-
   const { data: bets, isLoading: areBetsLoading, error: betsError } = useCollection<Bet>(betsQuery);
 
   const allBetsQuery = useMemoFirebase(() => {
@@ -88,14 +74,8 @@ export default function DashboardPage() {
 
   const { data: allBets, isLoading: areAllBetsLoading, error: allBetsError } = useCollection<Bet>(allBetsQuery);
   
-  // 3. If there is a data loading error, stop and throw it.
-  // global-error.tsx will catch this and display it properly.
-  if (betsError) {
-    throw betsError;
-  }
-  if (allBetsError) {
-    throw allBetsError;
-  }
+  if (betsError) throw betsError;
+  if (allBetsError) throw allBetsError;
   
   const uniqueSports = allBets ? [...new Set(allBets.map(b => b.sport))] : [];
 
@@ -135,4 +115,20 @@ export default function DashboardPage() {
       </Card>
     </div>
   );
+}
+
+
+export default function DashboardPage() {
+  const { user, isUserLoading } = useUser();
+
+  if (isUserLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (!user) {
+    redirect('/login');
+    return null;
+  }
+
+  return <DashboardContent user={user} />;
 }
