@@ -1,52 +1,36 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { getFirestore, doc, getDoc, Firestore } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import type { User } from '@/lib/definitions';
-import { getAuth } from 'firebase/auth';
-import { initializeServerSideFirebase } from './firebase-server';
-
-async function getUserFromFirestore(firestore: Firestore, uid: string): Promise<User | null> {
-  const userDocRef = doc(firestore, 'users', uid);
-  const userDoc = await getDoc(userDocRef);
-  if (userDoc.exists()) {
-    return userDoc.data() as User;
-  }
-  return null;
-}
+import { getSdks, initializeServerSideFirebase } from './firebase-server';
 
 export async function getAuthenticatedUser(): Promise<User | null> {
-  // This is a placeholder for a secure session verification.
-  // In a real-world application, you would verify the session cookie
-  // against Firebase Auth using the Admin SDK.
-  // For this project, we'll assume if the cookie exists, the user is "logged in"
-  // and just fetch their data.
+  // 1. Get the session cookie
   const sessionCookie = cookies().get('session')?.value;
+
+  // 2. If there's no cookie, the user is not authenticated.
   if (!sessionCookie) {
     return null;
   }
 
-  // A real implementation would verify the cookie and get the UID.
-  // We're simulating this by just assuming the cookie value is the UID.
-  // THIS IS NOT SECURE FOR PRODUCTION.
-  // We are bypassing proper token verification for the sake of this exercise.
-  
+  // 3. The cookie value is the UID. Use it to fetch the user from Firestore.
+  // This is a simplified approach. In a production app, you would verify an ID token.
   try {
-    const app = initializeServerSideFirebase();
-    const firestore = getFirestore(app);
-    // Let's assume the session cookie is the UID for now.
-    // In a real app you'd decode a JWT here.
-    // We cannot do that without the Admin SDK, which has setup issues here.
+    const { firestore } = getSdks(initializeServerSideFirebase());
     const userDocRef = doc(firestore, 'users', sessionCookie);
     const userDoc = await getDoc(userDocRef);
 
     if (userDoc.exists()) {
+      // 4. If the user document is found, return the user data.
       return userDoc.data() as User;
     }
 
+    // 5. If the user document doesn't exist, the session is invalid.
     return null;
   } catch (error) {
     console.error('Failed to get authenticated user:', error);
+    // If there's any error fetching the user, treat them as unauthenticated.
     return null;
   }
 }
