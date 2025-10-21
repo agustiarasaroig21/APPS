@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the BetTracker application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's username."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role (e.g., 'admin', 'regular')."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "role"
+      ]
+    },
+    "Bet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Bet",
+      "type": "object",
+      "description": "Represents a single bet placed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Bet entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Bet)"
+        },
+        "betAmount": {
+          "type": "number",
+          "description": "The amount of money wagered on the bet."
+        },
+        "betType": {
+          "type": "string",
+          "description": "The type of bet (e.g., 'Single', 'Accumulator')."
+        },
+        "odds": {
+          "type": "number",
+          "description": "The odds for the bet."
+        },
+        "potentialPayout": {
+          "type": "number",
+          "description": "The potential payout if the bet wins."
+        },
+        "outcome": {
+          "type": "string",
+          "description": "The outcome of the bet (e.g., 'Won', 'Lost', 'Pending')."
+        },
+        "winnings": {
+          "type": "number",
+          "description": "The actual winnings from the bet (can be negative for losses)."
+        },
+        "datePlaced": {
+          "type": "string",
+          "description": "The date and time the bet was placed.",
+          "format": "date-time"
+        },
+        "sport": {
+          "type": "string",
+          "description": "The sport the bet was placed on (e.g., 'Soccer', 'Tennis')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "betAmount",
+        "betType",
+        "odds",
+        "potentialPayout",
+        "outcome",
+        "winnings",
+        "datePlaced",
+        "sport"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Accessible only by the user themselves or an admin. Includes the user's id, username, email, and role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/bets/{betId}",
+        "definition": {
+          "entityName": "Bet",
+          "schema": {
+            "$ref": "#/backend/entities/Bet"
+          },
+          "description": "Stores bets placed by a specific user. Enforces path-based ownership: only the user (or an admin) can access their bets. Includes denormalized 'userId' for simpler security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who placed the bet."
+            },
+            {
+              "name": "betId",
+              "description": "The unique identifier of the bet."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "role_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store admin user roles. The existence of a document for a userId in this collection grants admin privileges.  Authorization relies on document existence rather than content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, adhering to the specified principles. It leverages path-based ownership for user data and a dedicated collection for admin user roles. User data, including bets, is stored under the `/users/{userId}` path, ensuring clear ownership. The admin role is managed through the `/roles_admin/{userId}` collection, which enables checking for admin privileges via document existence, eliminating the need for custom claims.  The `Bet` documents include the `userId`, enabling list operations for bets belonging to specific users. This design prioritizes Authorization Independence (CRITICAL): AVOIDING hierarchical authorization dependencies (`get()`). Structures relying on parent data break atomic operations (transactions/batches) and are hard to debug."
+  }
+}
