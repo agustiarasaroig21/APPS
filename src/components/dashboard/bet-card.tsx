@@ -18,8 +18,8 @@ export function BetCard({ bet }: { bet: Bet }) {
   const { user } = useUser();
   const { toast } = useToast();
   
-  const betAmount = Number(bet?.betAmount || 0);
-  const odds = Number(bet?.odds || 0);
+  const betAmount = Number(bet.betAmount);
+  const odds = Number(bet.odds);
 
   const potentialReturn = betAmount * odds;
   const profit = potentialReturn - betAmount;
@@ -80,7 +80,7 @@ export function BetCard({ bet }: { bet: Bet }) {
         <div>
           <p className="text-muted-foreground">Cantidad</p>
           <p className="font-semibold">
-            €{bet?.betAmount ? Number(bet.betAmount).toFixed(2) : '0.00'}
+            €{betAmount.toFixed(2)}
           </p>
         </div>
         <div>
