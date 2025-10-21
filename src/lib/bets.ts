@@ -16,6 +16,7 @@ import { initializeServerSideFirebase } from './firebase-server';
 const betSchema = z.object({
   sport: z.string().min(1, 'Sport is required'),
   betType: z.string().min(1, 'Bet type is required'),
+  event: z.string().min(1, 'Event is required'),
   amount: z.coerce.number().positive('Amount must be positive'),
   odds: z.coerce.number().positive('Odds must be positive'),
   userId: z.string(),
@@ -27,10 +28,12 @@ export async function addBet(prevState: any, formData: FormData) {
   );
 
   if (!validatedFields.success) {
-    return { message: 'Invalid form data.' };
+    // Handling validation errors to be more specific
+    const errorMessages = validatedFields.error.errors.map(e => e.message).join(', ');
+    return { message: `Invalid form data: ${errorMessages}` };
   }
 
-  const { sport, betType, amount, odds, userId } = validatedFields.data;
+  const { sport, betType, event, amount, odds, userId } = validatedFields.data;
   const { firestore } = getSdks(initializeServerSideFirebase());
   const betsCollection = collection(firestore, 'users', userId, 'bets');
 
@@ -38,6 +41,7 @@ export async function addBet(prevState: any, formData: FormData) {
     userId,
     sport,
     betType,
+    event,
     amount,
     odds,
     outcome: 'pending',

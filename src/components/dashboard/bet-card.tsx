@@ -39,8 +39,8 @@ export function BetCard({ bet }: { bet: Bet }) {
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
-                <CardTitle>{bet.sport}</CardTitle>
-                <CardDescription>{bet.betType}</CardDescription>
+                <CardTitle>{bet.event}</CardTitle>
+                <CardDescription>{bet.sport} - {bet.betType}</CardDescription>
             </div>
             <Badge className={cn("text-xs", outcomeBadgeVariant[bet.outcome])}>
                 {bet.outcome}
