@@ -1,27 +1,22 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { Bet } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
-import { updateBetOutcome } from '@/lib/actions';
+import { updateBet } from '@/lib/bets';
 import { Button } from '../ui/button';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { format } from 'date-fns';
+import { useFirestore, useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
-function UpdateOutcomeForm({ betId, userId, outcome }: { betId: string, userId: string, outcome: 'won' | 'lost' }) {
-    return (
-        <form action={updateBetOutcome}>
-            <input type="hidden" name="betId" value={betId} />
-            <input type="hidden" name="userId" value={userId} />
-            <input type="hidden" name="outcome" value={outcome} />
-            <Button type="submit" size="sm" variant={outcome === 'won' ? 'ghost' : 'ghost'} className={`h-8 gap-1 ${outcome === 'won' ? 'text-green-600 hover:bg-green-100 hover:text-green-700' : 'text-red-600 hover:bg-red-100 hover:text-red-700'}`}>
-                {outcome === 'won' ? <ThumbsUp className="h-3.5 w-3.5" /> : <ThumbsDown className="h-3.5 w-3.5" />}
-                <span>{outcome === 'won' ? 'Mark as Won' : 'Mark as Lost'}</span>
-            </Button>
-        </form>
-    )
-}
 
 export function BetCard({ bet }: { bet: Bet }) {
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const { toast } = useToast();
+  
   const potentialReturn = bet.amount * bet.odds;
   const profit = potentialReturn - bet.amount;
 
@@ -32,6 +27,30 @@ export function BetCard({ bet }: { bet: Bet }) {
   };
   
   const createdAtDate = bet.createdAt?.toDate ? bet.createdAt.toDate() : new Date();
+
+  const handleUpdateOutcome = async (outcome: 'won' | 'lost') => {
+    if (!firestore || !user) {
+        toast({
+            title: 'Error',
+            description: 'You must be logged in to update a bet.',
+            variant: 'destructive',
+        });
+        return;
+    }
+    try {
+        await updateBet(firestore, user.uid, bet.id, outcome);
+        toast({
+            title: 'Success',
+            description: `Bet marked as ${outcome}.`,
+        });
+    } catch (error: any) {
+        toast({
+            title: 'Error',
+            description: error.message || 'Failed to update bet.',
+            variant: 'destructive',
+        });
+    }
+  }
 
 
   return (
@@ -67,8 +86,14 @@ export function BetCard({ bet }: { bet: Bet }) {
       </CardContent>
       {bet.outcome === 'pending' && (
         <CardFooter className="flex justify-end gap-2">
-            <UpdateOutcomeForm betId={bet.id} userId={bet.userId} outcome='won' />
-            <UpdateOutcomeForm betId={bet.id} userId={bet.userId} outcome='lost' />
+            <Button onClick={() => handleUpdateOutcome('won')} size="sm" variant='ghost' className="h-8 gap-1 text-green-600 hover:bg-green-100 hover:text-green-700">
+                <ThumbsUp className="h-3.5 w-3.5" />
+                <span>Mark as Won</span>
+            </Button>
+            <Button onClick={() => handleUpdateOutcome('lost')} size="sm" variant='ghost' className="h-8 gap-1 text-red-600 hover:bg-red-100 hover:text-red-700">
+                <ThumbsDown className="h-3.5 w-3.5" />
+                <span>Mark as Lost</span>
+            </Button>
         </CardFooter>
       )}
       {bet.outcome !== 'pending' && (

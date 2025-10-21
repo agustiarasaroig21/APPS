@@ -11,7 +11,7 @@ import {
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import type { Bet } from './definitions';
+import type { Bet, BetOutcome } from './definitions';
 
 const betSchema = z.object({
   sport: z.string().min(1, 'Sport is required'),
@@ -65,10 +65,34 @@ export async function addBet(
       requestResourceData: newBetData,
     });
     errorEmitter.emit('permission-error', permissionError);
-    // Re-throw the error so the UI can catch it and display a toast.
-    throw permissionError;
+    // Re-throw the original error to be caught by the UI
+    throw e;
   }
-  
-  // This is a client-side function, so revalidatePath won't work here.
-  // The real-time listener from useCollection will update the UI automatically.
+}
+
+export async function updateBet(
+    firestore: Firestore,
+    userId: string,
+    betId: string,
+    outcome: BetOutcome
+) {
+    if (!userId || !betId) {
+        throw new Error("User ID and Bet ID are required.");
+    }
+
+    const betDocRef = doc(firestore, 'users', userId, 'bets', betId);
+    const updateData = { outcome };
+
+    try {
+        await updateDoc(betDocRef, updateData);
+    } catch (e: any) {
+        const permissionError = new FirestorePermissionError({
+            path: betDocRef.path,
+            operation: 'update',
+            requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        // Re-throw the original error to be caught by the UI
+        throw e;
+    }
 }
