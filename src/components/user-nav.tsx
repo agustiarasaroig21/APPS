@@ -15,13 +15,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { logout } from "@/lib/auth";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 import { LogOut } from "lucide-react";
 import { useUser } from "@/firebase";
 import { Skeleton } from "./ui/skeleton";
+import { useRouter } from "next/navigation";
 
 export function UserNav() {
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
 
   if (isUserLoading) {
     return <Skeleton className="h-9 w-9 rounded-full" />;
@@ -57,14 +66,10 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <form action={logout}>
-            <DropdownMenuItem asChild>
-              <button type="submit" className="w-full">
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
-              </button>
-            </DropdownMenuItem>
-          </form>
+          <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Log out</span>
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -3,16 +3,11 @@
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signOut,
-  updateProfile,
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { initializeServerSideFirebase, getSdks } from '@/lib/firebase-server';
-import { getAuth as getAdminAuth } from 'firebase-admin/auth';
-import { initializeAdminApp } from './firebase-admin';
 
 
 const loginSchema = z.object({
@@ -35,21 +30,13 @@ export async function login(prevState: any, formData: FormData) {
   const { auth } = getSdks(initializeServerSideFirebase());
 
   try {
-    const userCredential = await signInWithEmailAndPassword(
+    // The user's session is managed client-side by Firebase Auth SDK.
+    // We just need to sign them in here. The client will pick up the session.
+    await signInWithEmailAndPassword(
       auth,
       email,
       password
     );
-    const idToken = await userCredential.user.getIdToken();
-    const adminApp = initializeAdminApp();
-    const adminAuth = getAdminAuth(adminApp);
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn: 60 * 60 * 24 * 5 * 1000 });
-    cookies().set('session', sessionCookie, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24 * 7, // One week
-      path: '/',
-    });
   } catch (error: any) {
     if (error.code === 'auth/invalid-credential') {
       return { message: 'Invalid credentials. Please check your email and password.' };
@@ -87,7 +74,9 @@ export async function register(prevState: any, formData: FormData) {
       email,
       password
     );
-    await updateProfile(userCredential.user, { displayName: name });
+    // Note: updateProfile is a client-side operation, but we're in a server action.
+    // For simplicity, we'll store the name in Firestore and let the client read it from there.
+    // await updateProfile(userCredential.user, { displayName: name });
 
     await setDoc(doc(firestore, 'users', userCredential.user.uid), {
       uid: userCredential.user.uid,
@@ -108,6 +97,6 @@ export async function register(prevState: any, formData: FormData) {
 }
 
 export async function logout() {
-  cookies().delete('session');
+  // Client-side will handle actual sign-out. This action just redirects.
   redirect('/login');
 }
