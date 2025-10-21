@@ -1,23 +1,20 @@
-import { getAuthenticatedUser } from '@/lib/user';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { AppLogo } from '@/components/app-logo';
 import { UserNav } from '@/components/user-nav';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LayoutDashboard, Menu, Users } from 'lucide-react';
-import type { User } from '@/lib/definitions';
+import { getAuthenticatedUser } from '@/lib/user';
 
 export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // We will handle auth redirection on the client side in the page component
+  // to avoid redirection loops. We fetch the user here primarily for server-side
+  // rendering of user-specific UI like the nav.
   const user = await getAuthenticatedUser();
-
-  if (!user) {
-    redirect('/login');
-  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -34,7 +31,7 @@ export default async function AppLayout({
                 <LayoutDashboard className="h-4 w-4" />
                 Dashboard
               </NavLink>
-              {user.role === 'admin' && (
+              {user?.role === 'admin' && (
                 <NavLink href="/admin/users">
                   <Users className="h-4 w-4" />
                   Users
@@ -65,7 +62,7 @@ export default async function AppLayout({
                   <LayoutDashboard className="h-5 w-5" />
                   Dashboard
                 </NavLink>
-                {user.role === 'admin' && (
+                {user?.role === 'admin' && (
                   <NavLink href="/admin/users">
                     <Users className="h-5 w-5" />
                     Users
@@ -75,7 +72,7 @@ export default async function AppLayout({
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1" />
-          <UserNav user={user} />
+          {user && <UserNav user={user} />}
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
           {children}

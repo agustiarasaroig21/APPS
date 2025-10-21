@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-10 w-24" />
@@ -56,7 +56,7 @@ export default function DashboardPage() {
   }
   
   if (!user) {
-    redirect('/login');
+    return redirect('/login');
   }
 
   const betsQuery = useMemoFirebase(() => {
