@@ -94,8 +94,9 @@ export async function register(prevState: any, formData: FormData) {
     if (error.code === 'auth/email-already-in-use') {
       return { message: 'An account with this email already exists.' };
     }
-    console.error(error);
-    return { message: 'Failed to create account.' };
+    console.error('Registration Error:', error);
+    // Return the actual Firebase error message to the user
+    return { message: `Failed to create account: ${error.message}` };
   }
 
   redirect('/login?registered=true');
