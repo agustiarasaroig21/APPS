@@ -1,12 +1,7 @@
 import { redirect } from 'next/navigation';
-import { getAuthenticatedUser } from '@/lib/user';
 
 export default async function HomePage() {
-  const user = await getAuthenticatedUser();
-
-  if (user) {
-    redirect('/hola');
-  } else {
-    redirect('/login');
-  }
+  // For this simple app, we'll just redirect to the dashboard.
+  // The dashboard itself will handle authentication checks.
+  redirect('/dashboard');
 }

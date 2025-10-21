@@ -45,7 +45,7 @@ export async function login(prevState: any, formData: FormData) {
     return { message: `Login failed: ${error.message}` };
   }
   
-  redirect('/hola');
+  redirect('/dashboard');
 }
 
 const registerSchema = z.object({
@@ -74,9 +74,6 @@ export async function register(prevState: any, formData: FormData) {
       email,
       password
     );
-    // Note: updateProfile is a client-side operation, but we're in a server action.
-    // For simplicity, we'll store the name in Firestore and let the client read it from there.
-    // await updateProfile(userCredential.user, { displayName: name });
 
     await setDoc(doc(firestore, 'users', userCredential.user.uid), {
       uid: userCredential.user.uid,
