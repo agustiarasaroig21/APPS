@@ -25,16 +25,16 @@ export function AddBetDialog({ userId }: { userId: string }) {
   const [sport, setSport] = useState('');
   const [betType, setBetType] = useState('');
   const [event, setEvent] = useState('');
-  const [amount, setAmount] = useState(0);
+  const [betAmount, setBetAmount] = useState(0);
   const [odds, setOdds] = useState(0);
 
-  const potentialWinnings = (amount > 0 && odds > 1) ? (amount * odds) - amount : 0;
+  const potentialWinnings = (betAmount > 0 && odds > 1) ? (betAmount * odds) - betAmount : 0;
 
   const resetForm = () => {
     setSport('');
     setBetType('');
     setEvent('');
-    setAmount(0);
+    setBetAmount(0);
     setOdds(0);
   };
   
@@ -56,7 +56,7 @@ export function AddBetDialog({ userId }: { userId: string }) {
       sport,
       betType,
       event,
-      betAmount: amount,
+      betAmount: betAmount,
       odds,
     };
 
@@ -135,17 +135,17 @@ export function AddBetDialog({ userId }: { userId: string }) {
           </div>
 
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="amount" className="text-right">Cantidad (€)</Label>
+            <Label htmlFor="betAmount" className="text-right">Cantidad (€)</Label>
             <Input 
-              id="amount" 
-              name="amount" 
+              id="betAmount" 
+              name="betAmount" 
               type="number" 
               step="0.01" 
               placeholder="Ej: 25.00" 
               className="col-span-3" 
               required
-              value={amount || ''}
-              onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+              value={betAmount || ''}
+              onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
             />
           </div>
 
