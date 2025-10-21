@@ -30,7 +30,8 @@ export function UserNav() {
   const handleLogout = async () => {
     if (!auth) return;
     await signOut(auth);
-    router.push('/login');
+    // Force a full page reload to ensure a clean state transition
+    window.location.href = '/login';
   };
 
   if (isUserLoading) {
