@@ -13,15 +13,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { logout } from "@/lib/actions";
+import { logout } from "@/lib/auth";
 import type { User } from "@/lib/definitions";
 import { LogOut } from "lucide-react";
 
-export async function UserNav({ user }: { user: User }) {
+export function UserNav({ user }: { user: User }) {
   const userInitials = user.name
-    .split(" ")
+    ?.split(" ")
     .map((n) => n[0])
-    .join("");
+    .join("") ?? '';
 
   return (
     <DropdownMenu>

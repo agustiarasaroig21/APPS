@@ -1,4 +1,4 @@
-import { getSession } from '@/lib/session';
+import { getAuthenticatedUser } from '@/lib/user';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { AppLogo } from '@/components/app-logo';
@@ -13,9 +13,9 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoggedIn } = await getSession();
+  const user = await getAuthenticatedUser();
 
-  if (!isLoggedIn || !user) {
+  if (!user) {
     redirect('/login');
   }
 

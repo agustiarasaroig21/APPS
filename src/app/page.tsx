@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
+import { getAuthenticatedUser } from '@/lib/user';
 
 export default async function HomePage() {
-  const session = await getSession();
+  const user = await getAuthenticatedUser();
 
-  if (session.isLoggedIn) {
+  if (user) {
     redirect('/dashboard');
   } else {
     redirect('/login');

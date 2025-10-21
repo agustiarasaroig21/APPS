@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useFormState, useFormStatus } from 'react-dom';
-import { login } from '@/lib/actions';
+import { useFormState } from 'react-dom';
+import { login } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { AppLogo } from '@/components/app-logo';
 import { useSearchParams } from 'next/navigation';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useFormStatus } from 'react-dom';
 
 export default function LoginPage() {
   const [state, dispatch] = useFormState(login, undefined);

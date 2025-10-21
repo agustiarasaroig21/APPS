@@ -1,8 +1,9 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export type User = {
-  id: string;
+  uid: string;
   name: string;
   email: string;
-  passwordHash: string;
   role: 'admin' | 'user';
 };
 
@@ -16,5 +17,5 @@ export type Bet = {
   amount: number;
   odds: number;
   outcome: BetOutcome;
-  createdAt: string;
+  createdAt: Timestamp;
 };
