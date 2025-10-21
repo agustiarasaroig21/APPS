@@ -46,14 +46,14 @@ export async function login(prevState: any, formData: FormData) {
       maxAge: 60 * 60 * 24 * 7, // One week
       path: '/',
     });
+    // This was missing
+    redirect('/dashboard');
   } catch (error: any) {
     if (error.code === 'auth/invalid-credential') {
       return { message: 'Invalid credentials.' };
     }
     return { message: 'An error occurred during login.' };
   }
-
-  redirect('/dashboard');
 }
 
 const registerSchema = z.object({
