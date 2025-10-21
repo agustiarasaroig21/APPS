@@ -66,14 +66,13 @@ export async function register(prevState: any, formData: FormData) {
   const passwordHash = '$2b$10$fakesaltandpepperfortesting';
 
   try {
-    const user = await db.users.create({ name, email, passwordHash, role: 'user' });
-    await createSession(user.id);
+    await db.users.create({ name, email, passwordHash, role: 'user' });
   } catch (error) {
     return { message: 'Failed to create account.' };
   }
 
-  revalidatePath('/');
-  redirect('/dashboard');
+  revalidatePath('/login');
+  redirect('/login');
 }
 
 

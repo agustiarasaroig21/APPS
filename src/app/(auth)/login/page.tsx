@@ -8,9 +8,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AppLogo } from '@/components/app-logo';
+import { useSearchParams } from 'next/navigation';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function LoginPage() {
   const [state, dispatch] = useFormState(login, undefined);
+  const searchParams = useSearchParams();
+  const registrationSuccess = searchParams.get('registered') === 'true';
 
   return (
     <div className="w-full max-w-sm space-y-6">
@@ -23,7 +27,14 @@ export default function LoginPage() {
           <CardDescription>Enter your email below to login to your account</CardDescription>
         </CardHeader>
         <CardContent>
-          <form dispatch={dispatch} className="space-y-4">
+          {registrationSuccess && (
+            <Alert className="mb-4 bg-green-100 border-green-200 text-green-800">
+              <AlertDescription>
+                Registration successful! Please log in.
+              </AlertDescription>
+            </Alert>
+          )}
+          <form action={dispatch} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" name="email" type="email" placeholder="m@example.com" required />

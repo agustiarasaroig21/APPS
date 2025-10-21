@@ -24,7 +24,7 @@ export default function RegisterPage() {
           <CardDescription>Enter your information to create an account</CardDescription>
         </CardHeader>
         <CardContent>
-          <form dispatch={dispatch} className="space-y-4">
+          <form action={dispatch} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
               <Input id="name" name="name" placeholder="John Doe" required />
