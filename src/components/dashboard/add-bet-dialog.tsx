@@ -28,7 +28,7 @@ export function AddBetDialog({ userId }: { userId: string }) {
   const [amount, setAmount] = useState(0);
   const [odds, setOdds] = useState(0);
 
-  const potentialWinnings = (amount > 0 && odds > 0) ? (amount * odds) : 0;
+  const potentialWinnings = (amount > 0 && odds > 1) ? (amount * odds) - amount : 0;
 
   const resetForm = () => {
     setSport('');
@@ -135,7 +135,7 @@ export function AddBetDialog({ userId }: { userId: string }) {
           </div>
 
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="amount" className="text-right">Cantidad ($)</Label>
+            <Label htmlFor="amount" className="text-right">Cantidad (€)</Label>
             <Input 
               id="amount" 
               name="amount" 
@@ -166,7 +166,7 @@ export function AddBetDialog({ userId }: { userId: string }) {
 
           {potentialWinnings > 0 && (
             <div className="mt-2 text-center text-sm bg-muted text-muted-foreground p-2 rounded-md">
-                Ganancias Potenciales: <span className="font-bold text-foreground">${potentialWinnings.toFixed(2)}</span>
+                Ganancias Potenciales: <span className="font-bold text-foreground">€{potentialWinnings.toFixed(2)}</span>
             </div>
           )}
 
