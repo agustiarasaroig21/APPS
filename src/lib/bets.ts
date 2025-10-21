@@ -9,7 +9,8 @@ import {
   serverTimestamp,
   updateDoc,
 } from 'firebase/firestore';
-import { getSdks, initializeFirebase } from '@/firebase';
+import { getSdks } from '@/lib/firebase-server';
+import { initializeServerSideFirebase } from './firebase-server';
 
 const betSchema = z.object({
   sport: z.string().min(1, 'Sport is required'),
@@ -29,7 +30,7 @@ export async function addBet(prevState: any, formData: FormData) {
   }
 
   const { sport, betType, amount, odds, userId } = validatedFields.data;
-  const { firestore } = getSdks(initializeFirebase());
+  const { firestore } = getSdks(initializeServerSideFirebase());
   const betsCollection = collection(firestore, 'users', userId, 'bets');
 
   try {
@@ -67,7 +68,7 @@ export async function updateBetOutcome(prevState: any, formData: FormData) {
   }
 
   const { betId, userId, outcome } = validatedFields.data;
-  const { firestore } = getSdks(initializeFirebase());
+  const { firestore } = getSdks(initializeServerSideFirebase());
   const betDoc = doc(firestore, 'users', userId, 'bets', betId);
 
   try {

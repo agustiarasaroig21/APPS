@@ -11,8 +11,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { getSdks } from '@/firebase';
-import { initializeServerSideFirebase } from '@/lib/firebase-server';
+import { initializeServerSideFirebase, getSdks } from '@/lib/firebase-server';
 
 
 const loginSchema = z.object({
