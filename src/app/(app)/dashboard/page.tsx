@@ -48,17 +48,18 @@ export default function DashboardPage() {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
 
-  // 1. Wait until user loading is complete
+  // 1. Wait until user loading is complete. Show skeleton UI.
   if (isUserLoading) {
     return <DashboardSkeleton />;
   }
 
-  // 2. If loading is done and there's no user, redirect
+  // 2. If loading is done and there's no user, redirect to login.
+  // This is the only place a redirect should happen.
   if (!user) {
     return redirect('/login');
   }
 
-  // From here, we know we have a user.
+  // From this point on, we have a guaranteed logged-in user.
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
 
