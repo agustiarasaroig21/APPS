@@ -21,3 +21,4 @@ export type Bet = {
   outcome: BetOutcome;
   createdAt: Timestamp;
 };
+

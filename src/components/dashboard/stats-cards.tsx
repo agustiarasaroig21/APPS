@@ -45,10 +45,10 @@ export function StatsCards({ bets }: { bets: Bet[] }) {
         </CardHeader>
         <CardContent>
           <div className={`text-2xl font-bold ${totalProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {totalProfit >= 0 ? '+' : ''}${totalProfit.toFixed(2)}
+            {totalProfit >= 0 ? '+' : ''}€{totalProfit.toFixed(2)}
           </div>
           <p className="text-xs text-muted-foreground">
-            +${totalWinnings.toFixed(2)} en ganancias
+            +€{totalWinnings.toFixed(2)} en ganancias
           </p>
         </CardContent>
       </Card>
