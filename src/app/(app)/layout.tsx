@@ -11,9 +11,6 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // We will handle auth redirection on the client side in the page component
-  // to avoid redirection loops. We fetch the user here primarily for server-side
-  // rendering of user-specific UI like the nav.
   const user = await getAuthenticatedUser();
 
   return (
@@ -31,12 +28,6 @@ export default async function AppLayout({
                 <LayoutDashboard className="h-4 w-4" />
                 Dashboard
               </NavLink>
-              {user?.role === 'admin' && (
-                <NavLink href="/admin/users">
-                  <Users className="h-4 w-4" />
-                  Users
-                </NavLink>
-              )}
             </nav>
           </div>
         </div>
@@ -62,12 +53,6 @@ export default async function AppLayout({
                   <LayoutDashboard className="h-5 w-5" />
                   Dashboard
                 </NavLink>
-                {user?.role === 'admin' && (
-                  <NavLink href="/admin/users">
-                    <Users className="h-5 w-5" />
-                    Users
-                  </NavLink>
-                )}
               </nav>
             </SheetContent>
           </Sheet>

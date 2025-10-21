@@ -28,7 +28,7 @@ export function UserNav({ user }: { user: User }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name} />
+            <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name || ''} />
             <AvatarFallback>{userInitials}</AvatarFallback>
           </Avatar>
         </Button>

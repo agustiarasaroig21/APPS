@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-10 w-24" />
@@ -62,9 +62,8 @@ export default function DashboardPage() {
   const sportFilter = searchParams.get('sport');
   const outcomeFilter = searchParams.get('outcome');
 
-  // useMemoFirebase is critical to prevent re-creating the query on every render
   const betsQuery = useMemoFirebase(() => {
-    if (!firestore || !user.uid) return null; // Should not be null here, but good practice
+    if (!firestore) return null;
     
     const baseCollection = collection(firestore, 'users', user.uid, 'bets');
     const conditions = [];
@@ -82,7 +81,7 @@ export default function DashboardPage() {
   const { data: bets, isLoading: areBetsLoading, error: betsError } = useCollection<Bet>(betsQuery);
 
   const allBetsQuery = useMemoFirebase(() => {
-    if (!firestore || !user.uid) return null;
+    if (!firestore) return null;
     return collection(firestore, 'users', user.uid, 'bets');
   }, [firestore, user.uid]);
 
@@ -93,7 +92,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Welcome, {user.name || 'User'}!</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Welcome, {user.displayName || 'User'}!</h1>
         <AddBetDialog userId={user.uid} />
       </div>
 
