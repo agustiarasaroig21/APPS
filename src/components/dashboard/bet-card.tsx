@@ -18,8 +18,8 @@ export function BetCard({ bet }: { bet: Bet }) {
   const { user } = useUser();
   const { toast } = useToast();
   
-  const betAmount = Number(bet.betAmount);
-  const odds = Number(bet.odds);
+  const betAmount = bet.betAmount;
+  const odds = bet.odds;
 
   const potentialReturn = betAmount * odds;
   const profit = potentialReturn - betAmount;
