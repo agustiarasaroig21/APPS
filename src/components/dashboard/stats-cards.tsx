@@ -12,8 +12,8 @@ export function StatsCards({ bets }: { bets: Bet[] }) {
 
   const winRate = settledBetsCount > 0 ? (wonBets.length / settledBetsCount) * 100 : 0;
 
-  const totalWinnings = wonBets.reduce((acc, bet) => acc + bet.betAmount * (bet.odds - 1), 0);
-  const totalLosses = lostBets.reduce((acc, bet) => acc + bet.betAmount, 0);
+  const totalWinnings = wonBets.reduce((acc, bet) => acc + (Number(bet.betAmount) || 0) * ((Number(bet.odds) || 0) - 1), 0);
+  const totalLosses = lostBets.reduce((acc, bet) => acc + (Number(bet.betAmount) || 0), 0);
   const totalProfit = totalWinnings - totalLosses;
 
   return (
