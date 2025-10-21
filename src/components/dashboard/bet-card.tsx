@@ -18,11 +18,11 @@ export function BetCard({ bet }: { bet: Bet }) {
   const { user } = useUser();
   const { toast } = useToast();
   
-  const betAmount = parseFloat(String(bet?.betAmount)) || 0;
-  const odds = parseFloat(String(bet?.odds)) || 0;
+  const betAmount = (parseFloat(String(bet?.betAmount)) || 0);
+  const odds = (parseFloat(String(bet?.odds)) || 0);
 
   const potentialReturn = betAmount * odds;
-  const profit = potentialReturn - betAmount;
+  const profit = potentialReturn;
 
   const outcomeTranslations: {[key: string]: string} = {
     won: 'Ganada',
@@ -92,7 +92,7 @@ export function BetCard({ bet }: { bet: Bet }) {
         <div>
           <p className="text-muted-foreground">Retorno Potencial</p>
           <p className="font-semibold">
-            €{potentialReturn.toFixed(2)}
+            €{(potentialReturn || 0).toFixed(2)}
           </p>
         </div>
         <div>
@@ -114,8 +114,8 @@ export function BetCard({ bet }: { bet: Bet }) {
       )}
       {bet.outcome !== 'pending' && (
         <CardFooter className="flex justify-end gap-2 text-sm">
-            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Ganancia: +€{profit.toFixed(2)}</p>}
-            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Pérdida: -€{betAmount.toFixed(2)}</p>}
+            {bet.outcome === 'won' && <p className="text-green-600 font-semibold">Ganancia: +€{(profit || 0).toFixed(2)}</p>}
+            {bet.outcome === 'lost' && <p className="text-red-600 font-semibold">Pérdida: -€{(betAmount || 0).toFixed(2)}</p>}
         </CardFooter>
       )}
     </Card>
