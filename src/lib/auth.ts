@@ -11,6 +11,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { initializeServerSideFirebase, getSdks } from '@/lib/firebase-server';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
+import { initializeAdminApp } from './firebase-admin';
 
 
 const loginSchema = z.object({
@@ -39,7 +41,10 @@ export async function login(prevState: any, formData: FormData) {
       password
     );
     const idToken = await userCredential.user.getIdToken();
-    cookies().set('session', idToken, {
+    const adminApp = initializeAdminApp();
+    const adminAuth = getAdminAuth(adminApp);
+    const sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn: 60 * 60 * 24 * 5 * 1000 });
+    cookies().set('session', sessionCookie, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 24 * 7, // One week
@@ -53,7 +58,7 @@ export async function login(prevState: any, formData: FormData) {
     return { message: `Login failed: ${error.message}` };
   }
   
-  redirect('/dashboard');
+  redirect('/hola');
 }
 
 const registerSchema = z.object({
