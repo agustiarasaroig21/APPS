@@ -71,6 +71,10 @@
         "sport": {
           "type": "string",
           "description": "The sport the bet was placed on (e.g., 'Soccer', 'Tennis')."
+        },
+        "event": {
+          "type": "string",
+          "description": "The specific event or match for the bet."
         }
       },
       "required": [
@@ -81,7 +85,8 @@
         "odds",
         "outcome",
         "createdAt",
-        "sport"
+        "sport",
+        "event"
       ]
     }
   },
