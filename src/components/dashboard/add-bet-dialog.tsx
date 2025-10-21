@@ -14,7 +14,7 @@ import { useFirestore } from '@/firebase';
 import type { Bet } from '@/lib/definitions';
 
 const sports = ["Fútbol", "Baloncesto", "Tenis", "Fútbol Americano", "Béisbol", "Hockey"];
-const betTypes = ["Ganador del Partido", "Más/Menos Goles", "Más/Menos Tarjetas", "Ambos Marcan", "Doble Oportunidad"];
+const betTypes = ["Ganador del Partido", "Más/Menos Goles", "Más/Menos Tarjetas", "Ambos Marcan", "Doble Oportunidad", "Superaumento"];
 
 export function AddBetDialog({ userId }: { userId: string }) {
   const { toast } = useToast();
@@ -105,7 +105,6 @@ export function AddBetDialog({ userId }: { userId: string }) {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="sport">Deporte</Label>
               <Select name="sport" required value={sport} onValueChange={setSport}>
@@ -128,14 +127,12 @@ export function AddBetDialog({ userId }: { userId: string }) {
                 </SelectContent>
               </Select>
             </div>
-          </div>
 
           <div className="space-y-2">
             <Label htmlFor="event">Evento</Label>
             <Input id="event" name="event" placeholder="Ej: Real Madrid vs Barcelona" required value={event} onChange={(e) => setEvent(e.target.value)} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="betAmount">Cantidad (€)</Label>
               <Input 
@@ -162,7 +159,6 @@ export function AddBetDialog({ userId }: { userId: string }) {
                 onChange={(e) => setOdds(parseFloat(e.target.value) || 0)}
               />
             </div>
-          </div>
 
           {potentialWinnings > 0 && (
             <div className="mt-2 text-center text-sm bg-muted text-muted-foreground p-3 rounded-lg">
@@ -183,4 +179,3 @@ export function AddBetDialog({ userId }: { userId: string }) {
     </Dialog>
   );
 }
-
