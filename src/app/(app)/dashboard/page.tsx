@@ -1,6 +1,6 @@
+
 'use client';
 import { useUser, useCollection, useMemoFirebase, useFirestore } from '@/firebase';
-import { redirect } from 'next/navigation';
 import type { Bet } from '@/lib/definitions';
 import { StatsCards } from '@/components/dashboard/stats-cards';
 import { BetFilters } from '@/components/dashboard/bet-filters';
@@ -135,24 +135,14 @@ function StatsCardsSkeleton() {
 }
 
 export default function DashboardPage() {
-  const { user, isUserLoading } = useUser();
+  // The authentication check is now handled by the AppLayout,
+  // so we can safely assume the user is present here.
+  const { user } = useUser();
 
-  // STATE 1: LOADING
-  // While the user's auth state is being determined, show a skeleton screen.
-  if (isUserLoading) {
+  if (!user) {
+    // This is a fallback, but the layout should prevent this.
     return <DashboardSkeleton />;
   }
 
-  // STATE 2: UNAUTHENTICATED
-  // If the loading is finished and there is still no user, redirect to login.
-  if (!user) {
-    redirect('/login');
-    // It's important to return null or a loader here after redirecting
-    // to prevent any further rendering of the component.
-    return null;
-  }
-
-  // STATE 3: AUTHENTICATED
-  // If loading is finished and a user object exists, render the dashboard.
   return <DashboardContent user={user} />;
 }
